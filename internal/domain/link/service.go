@@ -235,6 +235,24 @@ func (s *Service) Resolve(ctx context.Context, domainID *int64, code string) (Li
 	return s.visit(ctx, l)
 }
 
+// Peek is Resolve without counting the visit against max_clicks. It is for fetches that are not a
+// person opening the link, such as the link preview bots of chat apps and social networks, so they
+// cannot use up a limited link before anyone clicks it. It still refuses expired and protected
+// links like Resolve.
+func (s *Service) Peek(ctx context.Context, domainID *int64, code string) (Link, error) {
+	l, err := s.repo.FindByCode(ctx, domainID, code)
+	if err != nil {
+		return Link{}, err
+	}
+	if l.IsExpired(s.now()) {
+		return Link{}, ErrExpired
+	}
+	if l.Protected() {
+		return l, ErrPasswordRequired
+	}
+	return l, nil
+}
+
 // Unlock checks the password of a protected link and, if right, counts the visit like Resolve.
 // visitor identifies who is trying (their address). Each visitor gets 3 free tries per link; after
 // that every try is followed by a wait that doubles from 30 seconds up to an hour, and a try made

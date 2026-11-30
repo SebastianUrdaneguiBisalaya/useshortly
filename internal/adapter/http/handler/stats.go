@@ -81,7 +81,7 @@ const dateLayout = "2006-01-02"
 //	@Param			to		query		string	false	"Last day, YYYY-MM-DD, a day of tz"
 //	@Param			tz		query		string	false	"IANA time zone the days, hours and weekdays are counted in, e.g. America/Lima. UTC when omitted"
 //	@Param			country	query		string	false	"Only clicks from this country (ISO 3166-1 alpha-2), or unknown"
-//	@Param			device	query		string	false	"Only clicks from this device (mobile, tablet, desktop, bot), or unknown"
+//	@Param			device	query		string	false	"Only clicks from this device (mobile, tablet, desktop), or unknown"
 //	@Param			referrer	query		string	false	"Only clicks with this referrer, or direct for none"
 //	@Success		200		{object}	LinkStatsResponse
 //	@Failure	400	{object}	ErrorResponse
@@ -144,7 +144,7 @@ func (h *StatsHandler) Get(w http.ResponseWriter, r *http.Request) {
 //	@Param			to			query		string	false	"Last day, YYYY-MM-DD, a day of tz"
 //	@Param			tz			query		string	false	"IANA time zone the days, hours and weekdays are counted in, e.g. America/Lima. UTC when omitted"
 //	@Param			country		query		string	false	"Only clicks from this country (ISO 3166-1 alpha-2), or unknown"
-//	@Param			device		query		string	false	"Only clicks from this device (mobile, tablet, desktop, bot), or unknown"
+//	@Param			device		query		string	false	"Only clicks from this device (mobile, tablet, desktop), or unknown"
 //	@Param			referrer	query		string	false	"Only clicks with this referrer, or direct for none"
 //	@Success		200			{object}	CampaignStatsResponse
 //	@Failure		400			{object}	ErrorResponse

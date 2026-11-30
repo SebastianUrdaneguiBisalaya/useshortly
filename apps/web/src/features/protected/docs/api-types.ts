@@ -51,7 +51,7 @@ interface LinkStats {
   by_hour: number[]; // 24 entries, hour 0..23 of tz
   by_weekday: number[]; // 7 entries, 0 is Sunday
   countries: ClickCount[]; // ISO 3166-1 alpha-2, or "unknown"
-  devices: ClickCount[]; // mobile | tablet | desktop | bot | unknown
+  devices: ClickCount[]; // mobile | tablet | desktop | unknown
   referrers: ClickCount[]; // a URL, or "direct"
 }
 

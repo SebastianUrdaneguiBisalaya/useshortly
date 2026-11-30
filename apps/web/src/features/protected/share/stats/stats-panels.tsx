@@ -35,7 +35,7 @@ import {
 const ALL = '__all__';
 /** How many rows the bar rankings show; the map still paints every country. */
 const RANKING_SIZE = 8;
-const DEVICES = ['mobile', 'tablet', 'desktop', 'bot', 'unknown'] as const;
+const DEVICES = ['mobile', 'tablet', 'desktop', 'unknown'] as const;
 
 /** The URL parameters every statistics view shares: the period and the filters. */
 export const statsParsers = {

@@ -166,8 +166,7 @@
 				"unknown": "Unknown",
 				"mobile": "Mobile",
 				"tablet": "Tablet",
-				"desktop": "Desktop",
-				"bot": "Bot"
+				"desktop": "Desktop"
 			},
 			"stats": {
 				"total": {

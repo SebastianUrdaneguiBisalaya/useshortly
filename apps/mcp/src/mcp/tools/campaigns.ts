@@ -123,7 +123,7 @@ export function registerCampaignStats(server: McpServer, { api }: ToolContext) {
 					to: day.optional().describe('Last day to include, YYYY-MM-DD, a day of tz.'),
 					tz: timeZone.optional(),
 					country: z.string().trim().min(1).max(7).optional().describe('Only clicks from this country: ISO 3166-1 alpha-2 code such as PE, or "unknown".'),
-					device: z.string().trim().min(1).max(16).optional().describe('Only clicks from this device: mobile, tablet, desktop, bot or "unknown".'),
+					device: z.string().trim().min(1).max(16).optional().describe('Only clicks from this device: mobile, tablet, desktop or "unknown".'),
 					referrer: z.string().trim().min(1).max(255).optional().describe('Only clicks with this referrer exactly as listed, or "direct" for none.'),
 				})
 				.refine(v => !v.from || !v.to || v.from <= v.to, { message: 'from must not be after to', path: ['from'] }),

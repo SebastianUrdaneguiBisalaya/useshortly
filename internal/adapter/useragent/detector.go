@@ -18,6 +18,8 @@ var (
 		"bot", "crawler", "spider", "slurp", "facebookexternalhit", "headlesschrome",
 		"curl/", "wget/", "python-requests", "go-http-client", "okhttp", "java/", "libwww", "httpclient",
 		"preview", "monitor", "uptime",
+		// Link preview fetchers without "bot" in their name.
+		"whatsapp", "google-pagerenderer", "embedly", "iframely", "mastodon/",
 	}
 	tabletMarkers = []string{"ipad", "tablet", "kindle", "silk/", "playbook"}
 	mobileMarkers = []string{"mobi", "iphone", "ipod", "android", "windows phone", "blackberry", "opera mini"}
@@ -42,6 +44,12 @@ func (Detector) Detect(userAgent string) string {
 	default:
 		return analytics.DeviceDesktop
 	}
+}
+
+// IsBot reports whether the agent is a bot, such as a crawler or the link preview fetcher of a
+// chat app or social network, rather than a person's browser.
+func (d Detector) IsBot(userAgent string) bool {
+	return d.Detect(userAgent) == analytics.DeviceBot
 }
 
 func containsAny(s string, markers []string) bool {

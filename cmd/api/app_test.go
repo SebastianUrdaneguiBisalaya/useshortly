@@ -496,6 +496,13 @@ func TestOrganizationsLinksAndRedirect(t *testing.T) {
 	res = e.do("POST", "/api/v1/orgs/"+orgID+"/links", token, map[string]any{"url": "https://example.com/once", "max_clicks": 1})
 	require.Equal(t, http.StatusCreated, res.status, res.raw)
 	once := res.str("code")
+	for _, ua := range []string{"Slackbot-LinkExpanding 1.0", "LinkedInBot/1.0", "WhatsApp/2.23.20.0"} {
+		req := httptest.NewRequest(http.MethodGet, "/"+once, nil)
+		req.Header.Set("User-Agent", ua)
+		rec := httptest.NewRecorder()
+		e.app.handler.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusFound, rec.Code, "%s gets the preview without using the click", ua)
+	}
 	assert.Equal(t, http.StatusFound, e.do("GET", "/"+once, "", nil).status)
 	assert.Equal(t, http.StatusGone, e.do("GET", "/"+once, "", nil).status, "a link out of clicks answers 410")
 }
@@ -647,8 +654,9 @@ func TestRedirectsAreRecordedAsClicks(t *testing.T) {
 		return rec.Code
 	}
 	require.Equal(t, http.StatusFound, visit("tracked-1", "https://news.example/a", "Mozilla/5.0"))
-	require.Equal(t, http.StatusFound, visit("tracked-1", "", "curl/8"))
-	require.Equal(t, http.StatusNotFound, visit("missing", "", "curl/8"))
+	require.Equal(t, http.StatusFound, visit("tracked-1", "", "Mozilla/5.0 (iPhone)"))
+	require.Equal(t, http.StatusFound, visit("tracked-1", "", "Slackbot-LinkExpanding 1.0"), "a preview bot is redirected but not recorded")
+	require.Equal(t, http.StatusNotFound, visit("missing", "", "Mozilla/5.0"))
 
 	// Close waits for the background writer, so the log is complete after it.
 	require.NoError(t, e.app.clicks.Close(context.Background()))
@@ -662,12 +670,12 @@ func TestRedirectsAreRecordedAsClicks(t *testing.T) {
 		require.NoError(t, rows.Scan(&c.link, &c.referrer, &c.ua, &c.at))
 		got = append(got, c)
 	}
-	require.Len(t, got, 2, "only the two redirects that worked")
+	require.Len(t, got, 2, "only the two redirects of people that worked")
 	assert.Equal(t, linkID, got[0].link)
 	assert.Equal(t, "https://news.example/a", got[0].referrer)
 	assert.Equal(t, "Mozilla/5.0", got[0].ua)
 	assert.True(t, strings.HasSuffix(got[0].at, "Z"), "stored in UTC")
-	assert.Equal(t, "curl/8", got[1].ua)
+	assert.Equal(t, "Mozilla/5.0 (iPhone)", got[1].ua)
 
 	// Deleting the link removes its clicks.
 	e2 := newEnv(t, false)

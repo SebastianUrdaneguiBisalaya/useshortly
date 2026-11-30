@@ -126,7 +126,7 @@ func newApp(cfg *config.Config, db *sql.DB, a adapters) *app {
 			Accounts:  handler.NewAuthHandler(users, google, reset).WithDeletion(deletion).WithSecureCookies(strings.HasPrefix(cfg.AppURL, "https://")),
 			Orgs:      handler.NewOrgHandler(orgs),
 			APIKeys:   handler.NewAPIKeyHandler(keys),
-			Links:     handler.NewLinkHandler(links, clicks, cfg.AppURL, cfg.TrustProxy).WithDomains(domains).WithUnlockPages(pages).WithUnlockFooter(orgs, cfg.AbuseEmail),
+			Links:     handler.NewLinkHandler(links, clicks, cfg.AppURL, cfg.TrustProxy).WithDomains(domains).WithBots(useragent.New()).WithUnlockPages(pages).WithUnlockFooter(orgs, cfg.AbuseEmail),
 			Stats:     handler.NewStatsHandler(stats),
 			Pages:     handler.NewUnlockPageHandler(pages),
 			Domains:   handler.NewDomainHandler(domains),

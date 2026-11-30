@@ -456,6 +456,45 @@ func TestResolveMaxClicks(t *testing.T) {
 	})
 }
 
+func TestPeek(t *testing.T) {
+	ctx := context.Background()
+	one := int64(1)
+	repo := newFakeRepo()
+	repo.links["once000"] = Link{ID: 120, Code: "once000", OriginURL: "https://example.com/once", MaxClicks: &one}
+	repo.links["spent00"] = Link{ID: 121, Code: "spent00", MaxClicks: &one, ClickCount: 1}
+	repo.links["secret0"] = Link{ID: 122, Code: "secret0", PasswordHash: "hash"}
+	s := newSvc(repo, &fakeGen{codes: []string{"x"}})
+
+	t.Run("serves a limited link without using its clicks", func(t *testing.T) {
+		for range 3 {
+			got, err := s.Peek(ctx, nil, "once000")
+			require.NoError(t, err)
+			assert.Equal(t, "https://example.com/once", got.OriginURL)
+		}
+		assert.Zero(t, repo.consumes)
+		assert.Zero(t, repo.links["once000"].ClickCount)
+
+		_, err := s.Resolve(ctx, nil, "once000")
+		require.NoError(t, err, "the person still gets the one click")
+	})
+
+	t.Run("refuses a link that is out of clicks", func(t *testing.T) {
+		_, err := s.Peek(ctx, nil, "spent00")
+		assert.ErrorIs(t, err, ErrExpired)
+	})
+
+	t.Run("does not serve a protected link", func(t *testing.T) {
+		got, err := s.Peek(ctx, nil, "secret0")
+		assert.ErrorIs(t, err, ErrPasswordRequired)
+		assert.Equal(t, "secret0", got.Code)
+	})
+
+	t.Run("unknown code", func(t *testing.T) {
+		_, err := s.Peek(ctx, nil, "nope000")
+		assert.ErrorIs(t, err, ErrNotFound)
+	})
+}
+
 func TestIsExpired(t *testing.T) {
 	past, future := fixedNow.Add(-time.Hour), fixedNow.Add(time.Hour)
 	two := int64(2)

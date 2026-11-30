@@ -21,6 +21,11 @@ type ClickRecorder interface {
 	Record(c analytics.Click)
 }
 
+// BotDetector tells a bot, such as a link preview fetcher, from a person's browser.
+type BotDetector interface {
+	IsBot(userAgent string) bool
+}
+
 // DomainFinder finds the verified custom domain that serves a host.
 type DomainFinder interface {
 	// FindVerified returns domain.ErrNotFound for an unknown or unverified host.
@@ -37,6 +42,7 @@ type LinkHandler struct {
 	orgs       OrgNames     // names the organization in the unlock page footer
 	abuseEmail string       // where visitors report a link; empty shows no report link
 	domains    DomainFinder // nil serves every host as the default one
+	bots       BotDetector  // nil treats every visitor as a person
 }
 
 func NewLinkHandler(links *link.Service, clicks ClickRecorder, baseURL string, trustProxy bool) *LinkHandler {
@@ -47,6 +53,13 @@ func NewLinkHandler(links *link.Service, clicks ClickRecorder, baseURL string, t
 // are looked up. Unknown hosts, and the instance's own, use the default links.
 func (h *LinkHandler) WithDomains(d DomainFinder) *LinkHandler {
 	h.domains = d
+	return h
+}
+
+// WithBots stops bots from counting: their visits are redirected but use none of a link's
+// max_clicks and are left out of its analytics.
+func (h *LinkHandler) WithBots(b BotDetector) *LinkHandler {
+	h.bots = b
 	return h
 }
 
@@ -438,14 +451,27 @@ func readPassword(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return r.PostForm.Get("password"), true
 }
 
-// Redirect answers 302 (not 301) so every click reaches the server.
+// Redirect answers 302 (not 301) so every click reaches the server. Bots are redirected too,
+// without counting; see WithBots.
 func (h *LinkHandler) Redirect(w http.ResponseWriter, r *http.Request) {
 	domainID, err := h.domainID(r)
 	if err != nil {
 		WriteError(w, r, err)
 		return
 	}
-	l, err := h.links.Resolve(r.Context(), domainID, mux.Vars(r)["code"])
+	code := mux.Vars(r)["code"]
+	// Chat apps and social networks fetch a link as soon as it is shared, to build its preview. A
+	// bot is still redirected, so the preview works, but it is not a click.
+	if h.bots != nil && h.bots.IsBot(r.UserAgent()) {
+		l, err := h.links.Peek(r.Context(), domainID, code)
+		if err != nil {
+			h.writeLocked(w, r, l, err)
+			return
+		}
+		http.Redirect(w, r, l.OriginURL, http.StatusFound)
+		return
+	}
+	l, err := h.links.Resolve(r.Context(), domainID, code)
 	if err != nil {
 		h.writeLocked(w, r, l, err)
 		return

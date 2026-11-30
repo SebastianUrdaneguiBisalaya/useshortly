@@ -3448,7 +3448,7 @@
                         }
                     },
                     {
-                        "description": "Only clicks from this device (mobile, tablet, desktop, bot), or unknown",
+                        "description": "Only clicks from this device (mobile, tablet, desktop), or unknown",
                         "in": "query",
                         "name": "device",
                         "schema": {
@@ -5028,7 +5028,7 @@
                         }
                     },
                     {
-                        "description": "Only clicks from this device (mobile, tablet, desktop, bot), or unknown",
+                        "description": "Only clicks from this device (mobile, tablet, desktop), or unknown",
                         "in": "query",
                         "name": "device",
                         "schema": {

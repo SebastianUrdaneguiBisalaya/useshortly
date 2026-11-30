@@ -20,7 +20,7 @@ const PERIOD: DocRow[] = [
 	{ description: 'Last day to include, YYYY-MM-DD, a day of tz. The period is at most 366 days; the default is the last 30.', name: 'to', type: 'string' },
 	{ description: TZ_DESCRIPTION, name: 'tz', type: 'string' },
 	{ description: 'ISO 3166-1 alpha-2 code such as PE, or "unknown".', name: 'country', type: 'string' },
-	{ description: 'mobile, tablet, desktop, bot or "unknown".', name: 'device', type: 'string' },
+	{ description: 'mobile, tablet, desktop or "unknown".', name: 'device', type: 'string' },
 	{ description: 'A referrer exactly as listed, or "direct" for none.', name: 'referrer', type: 'string' },
 ];
 
@@ -64,7 +64,7 @@ export const MCP_TOOLS: McpTool[] = [
 			{ description: 'Last day to include, YYYY-MM-DD, a day of tz. The period is at most 366 days; the default is the last 30.', name: 'to', type: 'string' },
 			{ description: TZ_DESCRIPTION, name: 'tz', type: 'string' },
 			{ description: 'ISO 3166-1 alpha-2 code such as PE, or "unknown".', name: 'country', type: 'string' },
-			{ description: 'mobile, tablet, desktop, bot or "unknown".', name: 'device', type: 'string' },
+			{ description: 'mobile, tablet, desktop or "unknown".', name: 'device', type: 'string' },
 			{ description: 'A referrer exactly as listed, or "direct" for none.', name: 'referrer', type: 'string' },
 		],
 		name: 'get_link_stats',

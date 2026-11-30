@@ -24,7 +24,7 @@ export type GetCampaignStatsParams = {
 	 */
 	country?: string;
 	/**
-	 * Only clicks from this device (mobile, tablet, desktop, bot), or unknown
+	 * Only clicks from this device (mobile, tablet, desktop), or unknown
 	 */
 	device?: string;
 	/**

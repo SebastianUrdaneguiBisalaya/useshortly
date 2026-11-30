@@ -166,8 +166,7 @@
 				"unknown": "Desconocido",
 				"mobile": "Móvil",
 				"tablet": "Tableta",
-				"desktop": "Escritorio",
-				"bot": "Bot"
+				"desktop": "Escritorio"
 			},
 			"stats": {
 				"total": {

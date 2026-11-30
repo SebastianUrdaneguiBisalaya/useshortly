@@ -21,7 +21,7 @@ export const GetCampaignStatsQueryParams = zod.object({
 	to: zod.string().optional().describe('Last day, YYYY-MM-DD, a day of tz'),
 	tz: zod.string().optional().describe('IANA time zone the days, hours and weekdays are counted in, e.g. America/Lima. UTC when omitted'),
 	country: zod.string().optional().describe('Only clicks from this country (ISO 3166-1 alpha-2), or unknown'),
-	device: zod.string().optional().describe('Only clicks from this device (mobile, tablet, desktop, bot), or unknown'),
+	device: zod.string().optional().describe('Only clicks from this device (mobile, tablet, desktop), or unknown'),
 	referrer: zod.string().optional().describe('Only clicks with this referrer, or direct for none'),
 });
 
@@ -95,7 +95,7 @@ export const GetLinkStatsQueryParams = zod.object({
 	to: zod.string().optional().describe('Last day, YYYY-MM-DD, a day of tz'),
 	tz: zod.string().optional().describe('IANA time zone the days, hours and weekdays are counted in, e.g. America/Lima. UTC when omitted'),
 	country: zod.string().optional().describe('Only clicks from this country (ISO 3166-1 alpha-2), or unknown'),
-	device: zod.string().optional().describe('Only clicks from this device (mobile, tablet, desktop, bot), or unknown'),
+	device: zod.string().optional().describe('Only clicks from this device (mobile, tablet, desktop), or unknown'),
 	referrer: zod.string().optional().describe('Only clicks with this referrer, or direct for none'),
 });
 

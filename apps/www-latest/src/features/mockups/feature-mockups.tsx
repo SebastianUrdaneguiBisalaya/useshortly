@@ -117,7 +117,7 @@ export function CreateLinkMockup({ className }: { className?: string }) {
 const QR_LOGO_RATIO = 0.22;
 
 /** A link's QR code with the colors and logo of its style, as `QrImage` draws it. */
-function QrImage({ value, foreground, background, logo, size }: { value: string; foreground: string; background: string; logo?: string; size: number }) {
+export function QrImage({ value, foreground, background, logo, size }: { value: string; foreground: string; background: string; logo?: string; size: number }) {
 	const logoSize = Math.round(size * QR_LOGO_RATIO);
 	return (
 		<QRCodeSVG

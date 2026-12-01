@@ -12,19 +12,19 @@ type Logo = ComponentType<SVGProps<SVGSVGElement>>;
 
 /**
  * What shortly works with: the assistants that connect to its MCP server and the services it runs on.
- * Positions are percentages of the stage; `small` hides the logo on narrow screens, where the copy needs the room.
+ * Positions are percentages of the stage, kept outside the band where the copy sits; `small` hides the logo on narrow screens, where the copy needs the room.
  */
 const LOGOS: { name: string; logo: Logo; top: string; left: string; size: 'sm' | 'md' | 'lg'; small?: boolean }[] = [
-	{ left: '14%', logo: ClaudeAI, name: 'Claude', size: 'md', top: '8%' },
-	{ left: '4%', logo: Docker, name: 'Docker', size: 'lg', small: true, top: '38%' },
-	{ left: '16%', logo: TursoDark, name: 'Turso', size: 'sm', top: '74%', small: true },
-	{ left: '24%', logo: SQLite, name: 'SQLite', size: 'sm', top: '50%', small: true },
-	{ left: '30%', logo: Google, name: 'Google', size: 'sm', top: '88%' },
-	{ left: '82%', logo: CursorDark, name: 'Cursor', size: 'md', top: '10%' },
-	{ left: '90%', logo: ModelContextProtocolDark, name: 'Model Context Protocol', size: 'lg', small: true, top: '40%' },
-	{ left: '78%', logo: Redis, name: 'Redis', size: 'sm', top: '76%', small: true },
-	{ left: '70%', logo: Upstash, name: 'Upstash', size: 'sm', top: '52%', small: true },
-	{ left: '64%', logo: ResendDark, name: 'Resend', size: 'sm', top: '88%' },
+	{ left: '20%', logo: ClaudeAI, name: 'Claude', size: 'md', top: '12%' },
+	{ left: '7%', logo: Docker, name: 'Docker', size: 'lg', small: true, top: '40%' },
+	{ left: '22%', logo: TursoDark, name: 'Turso', size: 'sm', top: '82%', small: true },
+	{ left: '13%', logo: SQLite, name: 'SQLite', size: 'sm', top: '64%', small: true },
+	{ left: '38%', logo: Google, name: 'Google', size: 'sm', top: '90%' },
+	{ left: '80%', logo: CursorDark, name: 'Cursor', size: 'md', top: '12%' },
+	{ left: '92%', logo: ModelContextProtocolDark, name: 'Model Context Protocol', size: 'lg', small: true, top: '38%' },
+	{ left: '77%', logo: Redis, name: 'Redis', size: 'sm', top: '84%', small: true },
+	{ left: '88%', logo: Upstash, name: 'Upstash', size: 'sm', top: '63%', small: true },
+	{ left: '61%', logo: ResendDark, name: 'Resend', size: 'sm', top: '92%' },
 ];
 
 const SIZES = {

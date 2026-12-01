@@ -82,9 +82,14 @@ export function Footer() {
 					</p>
 				</div>
 			</div>
-			<p aria-hidden className='pointer-events-none mx-auto -mb-[0.22em] select-none text-center font-semibold text-[clamp(6rem,24vw,22rem)] text-white/[0.06] leading-none tracking-tighter'>
-				shortly
-			</p>
+			{/* The wordmark is stretched to the exact width of the content column (textLength), so it fills it whatever the font metrics; the bottom of the letters is cut by the page edge. */}
+			<div aria-hidden className='pointer-events-none mx-auto max-w-7xl select-none px-5 md:px-8'>
+				<svg className='block w-full' viewBox='0 0 1000 236'>
+					<text fill='rgb(255 255 255 / 0.06)' fontSize='300' fontWeight='600' lengthAdjust='spacingAndGlyphs' style={{ fontFamily: 'var(--font-primary)' }} textLength='1000' x='0' y='258'>
+						shortly
+					</text>
+				</svg>
+			</div>
 		</footer>
 	);
 }

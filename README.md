@@ -22,6 +22,7 @@ Open source, self-hosted alternative to Bitly: a URL shortener you run on your o
 - [Backend reference](#backend-reference)
   - [Environment variables](#environment-variables)
   - [Limits and lifetimes](#limits-and-lifetimes)
+  - [Visitor pages](#visitor-pages)
   - [Database: local and Turso sync](#database-local-and-turso-sync)
   - [Concurrency and scaling](#concurrency-and-scaling)
   - [GeoIP](#geoip)
@@ -366,6 +367,40 @@ Durations use Go syntax: `30s`, `5m`, `24h`, `720h`.
 **Custom domains** are verified with a DNS TXT record on `_useshortly-verify.<your-host>`; the API returns the
 exact name and value to create (`POST /orgs/{orgID}/domains`). The domain must also point at your server and
 your proxy must forward the original `Host` header, which is how the API knows which domain a request is for.
+
+### Visitor pages
+
+These are the HTML pages that a person who opens a short link can see. They are served by the API on the
+link's own host (including custom domains), so they work without the web app. They follow the web app's look and
+switch to dark mode with the system. API clients (requests without `text/html` in `Accept`) get the JSON error
+instead.
+
+| Page | File | Shown when | Status | Template variables |
+| --- | --- | --- | --- | --- |
+| Unlock | `internal/adapter/http/handler/unlock.html` | The link has a password (and after a wrong one or too many tries) | 401 / 429 | `{{.Action}}`, `{{.Error}}`, `{{.Code}}` |
+| Confirm | `internal/adapter/http/handler/confirm.html` | The link has max clicks: the **Continue** button uses the click | 200 | `{{.Action}}`, `{{.Referrer}}` |
+| Expired | `internal/adapter/http/handler/expired.html` | The link passed its date or used all its clicks | 410 | `{{.Code}}` |
+| Not found | `internal/adapter/http/handler/notfound.html` | No link has that code on that host | 404 | `{{.Code}}` |
+
+**Changing them:**
+
+- **Unlock page:** each organization can replace it **from the platform**, without touching code. Use the
+  link's unlock page dialog in the web app, or the API: `PUT /orgs/{orgID}/unlock-page` (whole organization) and
+  `PUT /orgs/{orgID}/links/{linkID}/unlock-page` (one link). Every change is kept in
+  `GET /orgs/{orgID}/unlock-page/history`. The HTML is limited to 64 KiB.
+- **The other pages** are the same for the whole instance. To change them, edit the file and rebuild: the
+  files are embedded in the binary (`go:embed`).
+
+**Rules every page follows:**
+
+- **No scripts.** Pages are sent with a sandbox `Content-Security-Policy`, so JavaScript never runs. The
+  confirm page also must never submit its form by itself: a person's click is what makes it work.
+- **Forms post to `{{.Action}}`.** An unlock page that does not use it is refused when you save it.
+- **The footer stays.** Unlock, confirm and expired pages end with a footer saying which organization shared
+  the link, plus a "Report abuse" link when `ABUSE_EMAIL` is set. It is added by the server, so a page cannot
+  remove it. The not found page has no link, so it has no footer.
+- **Not cached or indexed.** Pages send `Cache-Control: no-store` and `noindex`.
+- Templates use Go's [`html/template`](https://pkg.go.dev/html/template), which escapes every variable.
 
 ### Database: local and Turso sync
 

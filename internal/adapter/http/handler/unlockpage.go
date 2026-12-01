@@ -63,8 +63,9 @@ func wantsHTML(r *http.Request) bool {
 	return strings.Contains(r.Header.Get("Accept"), "text/html")
 }
 
-// writeLocked answers a refused visit to a protected link. A browser gets the unlock page and an
-// API client the JSON error. Any other error is a plain error response.
+// writeLocked answers a refused visit to a link. A browser gets the unlock page of a protected
+// link, or the expired or not found page; an API client gets the JSON error. Any other error is a
+// plain error response.
 func (h *LinkHandler) writeLocked(w http.ResponseWriter, r *http.Request, l link.Link, err error) {
 	var status int
 	var message string
@@ -77,6 +78,12 @@ func (h *LinkHandler) writeLocked(w http.ResponseWriter, r *http.Request, l link
 		wait, _ := link.RetryAfter(err)
 		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(wait.Seconds()))))
 		status, message = http.StatusTooManyRequests, "Too many attempts. Try again in "+humanWait(wait)+"."
+	case wantsHTML(r) && errors.Is(err, link.ErrExpired):
+		h.writeVisitorPage(w, r, http.StatusGone, expiredTemplate, codeView{Code: l.Code}, l)
+		return
+	case wantsHTML(r) && errors.Is(err, link.ErrNotFound):
+		h.writeVisitorPage(w, r, http.StatusNotFound, notFoundTemplate, codeView{Code: mux.Vars(r)["code"]}, link.Link{})
+		return
 	default:
 		WriteError(w, r, err)
 		return
@@ -141,12 +148,13 @@ func renderUnlock(source string, view unlockView) ([]byte, bool) {
 	return buf.Bytes(), true
 }
 
-// writeHTML sends a page that must never run scripts or be cached: it may come from an
+// writeHTML sends a page that must never run scripts, be cached or be indexed: it may come from an
 // organization, and it can show the state of a password check.
 func writeHTML(w http.ResponseWriter, status int, body []byte) {
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	h.Set("Cache-Control", "no-store")
+	h.Set("X-Robots-Tag", "noindex")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("X-Frame-Options", "DENY")

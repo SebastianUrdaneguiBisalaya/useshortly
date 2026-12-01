@@ -285,7 +285,7 @@ func TestResolve(t *testing.T) {
 	}{
 		{"active link", "live000", "https://example.com/live", nil},
 		{"no expiry", "forever", "https://example.com/forever", nil},
-		{"expired", "dead000", "", ErrExpired},
+		{"expired, the link still comes back to name its owner", "dead000", "https://example.com/dead", ErrExpired},
 		{"unknown", "nope000", "", ErrNotFound},
 	}
 	for _, tt := range tests {
@@ -523,8 +523,9 @@ func TestPeek(t *testing.T) {
 	})
 
 	t.Run("refuses a link that is out of clicks", func(t *testing.T) {
-		_, err := s.Peek(ctx, nil, "spent00")
+		got, err := s.Peek(ctx, nil, "spent00")
 		assert.ErrorIs(t, err, ErrExpired)
+		assert.EqualValues(t, 121, got.ID, "the link comes back so the caller can say whose it is")
 	})
 
 	t.Run("does not serve a protected link", func(t *testing.T) {

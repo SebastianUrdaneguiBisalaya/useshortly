@@ -384,3 +384,76 @@ func TestGetLink(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, get(1, "99").Code)
 	assert.Equal(t, http.StatusNotFound, get(1, "abc").Code, "an id that is not a number matches no link")
 }
+
+type fixedOrgs struct{}
+
+func (fixedOrgs) Name(context.Context, int64) (string, error) { return "Acme", nil }
+
+func TestRefusedVisitsShowAPageToBrowsers(t *testing.T) {
+	repo := &fakeLinkRepo{links: map[string]link.Link{}}
+	clicks := &fakeClicks{}
+	h := NewLinkHandler(link.NewService(repo, unusedGen{}, fakeHasher{}, nil), clicks, "http://x", false).
+		WithUnlockFooter(fixedOrgs{}, "")
+	require.Equal(t, http.StatusCreated, createLink(t, h, `{"url":"https://example.com/t","alias":"spent","max_clicks":1}`).Code)
+	spent := repo.links["spent"]
+	spent.ClickCount = 1
+	repo.links["spent"] = spent
+
+	visit := func(method, code, accept string) *httptest.ResponseRecorder {
+		target := "/" + code
+		if method == http.MethodPost {
+			target += "/go"
+		}
+		req := mux.SetURLVars(httptest.NewRequest(method, target, nil), map[string]string{"code": code})
+		if accept != "" {
+			req.Header.Set("Accept", accept)
+		}
+		rec := httptest.NewRecorder()
+		if method == http.MethodPost {
+			h.Continue(rec, req)
+		} else {
+			h.Redirect(rec, req)
+		}
+		return rec
+	}
+	const browser = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+
+	tests := []struct {
+		name     string
+		code     string
+		status   int
+		heading  string
+		apiError string
+		footer   bool
+	}{
+		{"expired", "spent", http.StatusGone, "This link is no longer available", "link_expired", true},
+		{"not found", "nope", http.StatusNotFound, "Link not found", "not_found", false},
+	}
+	for _, tt := range tests {
+		for _, method := range []string{http.MethodGet, http.MethodPost} {
+			t.Run(tt.name+" "+method, func(t *testing.T) {
+				page := visit(method, tt.code, browser)
+				assert.Equal(t, tt.status, page.Code)
+				assert.Contains(t, page.Header().Get("Content-Type"), "text/html")
+				assert.Equal(t, "no-store", page.Header().Get("Cache-Control"))
+				assert.Equal(t, "noindex", page.Header().Get("X-Robots-Tag"))
+				assert.Contains(t, page.Header().Get("Content-Security-Policy"), "sandbox")
+				assert.Contains(t, page.Body.String(), tt.heading)
+				assert.NotContains(t, page.Body.String(), "<script")
+				assert.Equal(t, tt.footer, strings.Contains(page.Body.String(), "shared by <strong>Acme</strong>"),
+					"only a real link names its organization")
+
+				api := visit(method, tt.code, "")
+				assert.Equal(t, tt.status, api.Code)
+				assert.Contains(t, api.Header().Get("Content-Type"), "application/json")
+				assert.Contains(t, api.Body.String(), tt.apiError, "API clients keep the JSON error")
+			})
+		}
+	}
+	assert.Empty(t, clicks.got, "a refused visit is not a click")
+
+	t.Run("the not found page escapes the code", func(t *testing.T) {
+		page := visit(http.MethodGet, "<b>x</b>", browser)
+		assert.NotContains(t, page.Body.String(), "<b>x</b>")
+	})
+}

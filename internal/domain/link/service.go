@@ -251,13 +251,16 @@ func (s *Service) Confirm(ctx context.Context, domainID *int64, code string) (Li
 // person opening the link, such as the link preview bots of chat apps and social networks, so they
 // cannot use up a limited link before anyone clicks it. It still refuses expired and protected
 // links like Resolve.
+//
+// Like Resolve, Confirm and Unlock, it returns the link with ErrExpired and ErrPasswordRequired, so
+// the caller can say whose link it is on the page it shows; never redirect on an error.
 func (s *Service) Peek(ctx context.Context, domainID *int64, code string) (Link, error) {
 	l, err := s.repo.FindByCode(ctx, domainID, code)
 	if err != nil {
 		return Link{}, err
 	}
 	if l.IsExpired(s.now()) {
-		return Link{}, ErrExpired
+		return l, ErrExpired
 	}
 	if l.Protected() {
 		return l, ErrPasswordRequired
@@ -276,7 +279,7 @@ func (s *Service) Unlock(ctx context.Context, domainID *int64, code, password, v
 		return Link{}, err
 	}
 	if l.IsExpired(s.now()) {
-		return Link{}, ErrExpired
+		return l, ErrExpired
 	}
 	if !l.Protected() {
 		return s.visit(ctx, l)
@@ -310,7 +313,7 @@ func (s *Service) Unlock(ctx context.Context, domainID *int64, code, password, v
 func (s *Service) visit(ctx context.Context, l Link) (Link, error) {
 	if l.MaxClicks != nil {
 		if err := s.repo.ConsumeClick(ctx, l.ID); err != nil {
-			return Link{}, err
+			return l, err
 		}
 	}
 	return l, nil

@@ -1,10 +1,6 @@
 package handler
 
 import (
-	"bytes"
-	_ "embed"
-	"html/template"
-	"log/slog"
 	"net/http"
 	"unicode/utf8"
 
@@ -13,11 +9,6 @@ import (
 	"github.com/SebastianUrdaneguiBisalaya/useshortly/internal/domain/analytics"
 	"github.com/SebastianUrdaneguiBisalaya/useshortly/internal/domain/link"
 )
-
-//go:embed confirm.html
-var confirmHTML string
-
-var confirmTemplate = template.Must(template.New("confirm").Parse(confirmHTML))
 
 // confirmView is what the confirm page shows: the form target and the Referer of the first visit,
 // sent back with the form so the click keeps where it came from.
@@ -36,14 +27,8 @@ const (
 // posts to /{code}/go. Mail scanners that pose as a browser fetch links with GET but rarely
 // submit forms, so they no longer use up the link. Nothing is counted here.
 func (h *LinkHandler) writeConfirm(w http.ResponseWriter, r *http.Request, l link.Link) {
-	var buf bytes.Buffer
-	if err := confirmTemplate.Execute(&buf, confirmView{Action: "/" + l.Code + "/go", Referrer: truncate(r.Referer(), maxReferrer)}); err != nil {
-		slog.Error("confirm page does not render", "link_id", l.ID, "error", err)
-		WriteError(w, r, err)
-		return
-	}
-	w.Header().Set("X-Robots-Tag", "noindex")
-	writeHTML(w, http.StatusOK, h.withFooter(r.Context(), buf.Bytes(), l))
+	view := confirmView{Action: "/" + l.Code + "/go", Referrer: truncate(r.Referer(), maxReferrer)}
+	h.writeVisitorPage(w, r, http.StatusOK, confirmTemplate, view, l)
 }
 
 // Continue counts the visit to a link with a click limit once the visitor confirms it on the

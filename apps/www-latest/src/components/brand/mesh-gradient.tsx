@@ -26,7 +26,6 @@ export function MeshGradient({ palette, className }: { palette: MeshPalette; cla
 		<div aria-hidden className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)} style={{ backgroundColor: base }}>
 			<div
 				className='absolute -inset-[20%] blur-3xl'
-				data-mesh='blooms'
 				style={{
 					backgroundImage: [
 						`radial-gradient(40% 45% at 18% 22%, ${c} 0%, transparent 70%)`,

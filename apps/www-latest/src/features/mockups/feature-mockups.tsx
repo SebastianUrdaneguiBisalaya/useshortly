@@ -333,6 +333,10 @@ const DOMAINS: DomainRow[] = [
 	{ createdAt: '2026-10-02T10:12:00Z', host: 'go.acme.com', verified: true, verifiedAt: '2026-10-02T10:31:00Z' },
 	{ createdAt: '2026-11-18T16:48:00Z', host: 'links.acme.com', record: 'TXT _useshortly-verify.links.acme.com useshortly-verify=8f3a1c92e7b04d55a6c1e0b2d94f7a31', verified: false },
 	{ createdAt: '2026-11-25T08:02:00Z', host: 'acme.link', verified: true, verifiedAt: '2026-11-25T08:20:00Z' },
+	{ createdAt: '2026-11-26T13:37:00Z', host: 'go.acme.dev', record: 'TXT _useshortly-verify.go.acme.dev useshortly-verify=c41e9b07d2a85f3e6b19a0d4e7c2f851', verified: false },
+	{ createdAt: '2026-11-27T09:14:00Z', host: 'share.acme.com', verified: true, verifiedAt: '2026-11-27T09:26:00Z' },
+	{ createdAt: '2026-11-28T18:05:00Z', host: 'acme.to', verified: true, verifiedAt: '2026-11-28T18:41:00Z' },
+	{ createdAt: '2026-11-30T07:52:00Z', host: 'promo.acme.com', record: 'TXT _useshortly-verify.promo.acme.com useshortly-verify=5d0a7e3f91c64b28e0f7a1c9b3d6e240', verified: false },
 ];
 
 /** The Domains page: each domain with its verification status and the TXT record still to add. */

@@ -2,12 +2,15 @@
 
 import { type ReactNode, useRef } from 'react';
 import { MeshGradient, type MeshPalette } from '~/components/brand/mesh-gradient';
-import { Chart } from '~/components/ui/data-display/charts/charts';
+import { CHART_COLORS, Chart } from '~/components/ui/data-display/charts/charts';
 import { cn } from '~/components/ui/utils/tailwind/cn';
 import { useGsap } from '~/lib/gsap';
-import { Panel, Ranking, WorldMap } from '../mockups/dashboard-mockup';
+import { Panel, Ranking } from '../mockups/dashboard-mockup';
 import { CampaignsMockup, CreateLinkMockup, DomainsMockup, MembersMockup, QrCardMockup, UnlockPageMockup } from '../mockups/feature-mockups';
-import { sampleDevices, sampleReferrers, sampleTotal } from '../mockups/sample-stats';
+import { sampleByHour, sampleDaily, sampleDevices, sampleReferrers, sampleTotal } from '../mockups/sample-stats';
+
+const format = (value: number) => value.toLocaleString('en-US');
+const shortDay = (day: string) => new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 export function Features() {
 	const ref = useRef<HTMLElement>(null);
@@ -30,15 +33,6 @@ export function Features() {
 			start: 'top 88%',
 		});
 		gsap.set('[data-features="card"]', { autoAlpha: 0, scale: 0.97, y: 48 });
-
-		// The colors drift slowly behind the glass while the mockup stays put, so its inset never changes.
-		for (const stage of gsap.utils.toArray<HTMLElement>('[data-features="stage"]')) {
-			gsap.fromTo(
-				stage.querySelector('[data-mesh="blooms"]'),
-				{ yPercent: -6 },
-				{ ease: 'none', scrollTrigger: { end: 'bottom top', scrub: true, start: 'top bottom', trigger: stage }, yPercent: 6 }
-			);
-		}
 	});
 
 	return (
@@ -110,25 +104,34 @@ export function Features() {
 
 					<FeatureCard
 						className='lg:col-span-3'
-						description='Every click is counted with its time, country, device and referrer. Filter by any of them and see where your audience comes from.'
+						description='Every click is counted with its time, country, device and referrer. Filter by any of them to see where your audience comes from and when.'
 						palette='ocean'
 						stageClassName='lg:h-[38rem]'
 						title='Click analytics'
 					>
-						<Glass className='grid grid-cols-1 gap-4 p-4 lg:grid-cols-12'>
-							<WorldMap className='lg:col-span-7' />
-							<div className='flex flex-col gap-4 lg:col-span-5'>
-								<Panel title='Devices'>
-									<Chart.Donut
-										centerLabel='Clicks'
-										centerValue={sampleTotal.toLocaleString('en-US')}
-										data={sampleDevices.map(device => ({ name: device.name, value: device.clicks }))}
-									/>
-								</Panel>
-								<Panel title='Top referrers'>
-									<Ranking items={sampleReferrers.slice(0, 5).map(referrer => ({ clicks: referrer.clicks, name: referrer.name }))} />
-								</Panel>
-							</div>
+						<Glass className='grid grid-cols-1 gap-4 p-4 lg:grid-cols-2'>
+							<Panel title='Clicks over time'>
+								<Chart.Area
+									areas={[{ dataKey: 'clicks', name: 'Clicks' }]}
+									data={sampleDaily.map(day => ({ clicks: day.clicks, label: shortDay(day.date) }))}
+									legend={false}
+									valueFormatter={format}
+									xAxisKey='label'
+								/>
+							</Panel>
+							<Panel title='Devices'>
+								<Chart.Donut centerLabel='Clicks' centerValue={format(sampleTotal)} data={sampleDevices.map(device => ({ name: device.name, value: device.clicks }))} />
+							</Panel>
+							<Panel title='Top referrers'>
+								<Ranking items={sampleReferrers.map(referrer => ({ clicks: referrer.clicks, name: referrer.name }))} />
+							</Panel>
+							<Panel title='Clicks by hour'>
+								<Chart.Bar
+									bars={[{ color: CHART_COLORS.blue, dataKey: 'clicks', name: 'Clicks', radius: [4, 4, 0, 0] }]}
+									data={sampleByHour.map((clicks, hour) => ({ clicks, label: String(hour).padStart(2, '0') }))}
+									xAxisKey='label'
+								/>
+							</Panel>
 						</Glass>
 					</FeatureCard>
 				</div>

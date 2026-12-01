@@ -20,7 +20,9 @@ export function Hero() {
 		intro
 			// Each word rises out of a soft blur, one after another.
 			.from('[data-hero="word"]', { autoAlpha: 0, filter: 'blur(10px)', stagger: 0.07, yPercent: 60 })
-			.from('[data-hero="fade"]', { autoAlpha: 0, stagger: 0.08, y: 16 }, '-=0.6');
+			.from('[data-hero="fade"]', { autoAlpha: 0, stagger: 0.08, y: 16 }, '-=0.6')
+			// The dashboard comes in last, the same way as the buttons.
+			.from('[data-hero="window"]', { autoAlpha: 0, y: 16 }, '-=0.75');
 
 		// The copy drifts up and fades as the hero leaves.
 		gsap.to('[data-hero="copy"]', { autoAlpha: 0, ease: 'none', scrollTrigger: { end: 'bottom top', scrub: true, start: 'top top', trigger: ref.current }, y: -80 });
@@ -73,7 +75,7 @@ export function Hero() {
 				</div>
 			</div>
 
-			<div className='relative mx-auto mt-14 max-w-7xl px-3 pb-20 md:mt-16 md:px-8 md:pb-28'>
+			<div className='relative mx-auto mt-14 max-w-7xl px-3 pb-20 md:mt-16 md:px-8 md:pb-28' data-animate data-hero='window'>
 				<figure>
 					<div className='rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 shadow-[0_0_120px_8px_rgb(56_160_255/0.22)] ring-1 ring-white/5'>
 						<div className='flex h-9 items-center gap-2 px-3'>

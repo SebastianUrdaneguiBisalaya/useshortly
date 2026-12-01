@@ -446,3 +446,34 @@ body {
 		visibility: hidden;
 	}
 }
+
+/*
+ * Frosted glass for the feature mockups: the app's light theme with translucent surfaces, so the mesh gradient
+ * shows through, blurred. Text tokens stay solid for contrast.
+ */
+[data-glass] {
+	--background: rgb(255 255 255 / 0.38);
+	--muted: rgb(255 255 255 / 0.4);
+	--hover: rgb(255 255 255 / 0.35);
+	--pressed: rgb(255 255 255 / 0.5);
+	--border: rgb(255 255 255 / 0.55);
+	--border-strong: rgb(255 255 255 / 0.75);
+}
+
+/* A solid button sits on dark ink, so its label keeps solid white instead of the translucent background token. */
+[data-glass] .text-background {
+	color: var(--white);
+}
+
+@layer components {
+	.glass-surface {
+		background: rgb(255 255 255 / 0.42);
+		border: 1px solid rgb(255 255 255 / 0.55);
+		border-radius: 1rem;
+		box-shadow:
+			0 30px 80px -20px rgb(0 0 0 / 0.35),
+			inset 0 1px 0 rgb(255 255 255 / 0.6);
+		-webkit-backdrop-filter: blur(28px) saturate(1.5);
+		backdrop-filter: blur(28px) saturate(1.5);
+	}
+}

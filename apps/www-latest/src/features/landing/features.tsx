@@ -6,7 +6,7 @@ import { Chart } from '~/components/ui/data-display/charts/charts';
 import { cn } from '~/components/ui/utils/tailwind/cn';
 import { useGsap } from '~/lib/gsap';
 import { Panel, Ranking, WorldMap } from '../mockups/dashboard-mockup';
-import { CampaignsMockup, CreateLinkMockup, DomainsMockup, MembersMockup, QrCardMockup, QrStyleMockup, UnlockPageMockup } from '../mockups/feature-mockups';
+import { CampaignsMockup, CreateLinkMockup, DomainsMockup, MembersMockup, QrCardMockup, UnlockPageMockup } from '../mockups/feature-mockups';
 import { sampleDevices, sampleReferrers, sampleTotal } from '../mockups/sample-stats';
 
 export function Features() {
@@ -31,9 +31,13 @@ export function Features() {
 		});
 		gsap.set('[data-features="card"]', { autoAlpha: 0, scale: 0.97, y: 48 });
 
-		// Each mockup drifts a little slower than its card, so it seems to float above the gradient.
+		// The colors drift slowly behind the glass while the mockup stays put, so its inset never changes.
 		for (const stage of gsap.utils.toArray<HTMLElement>('[data-features="stage"]')) {
-			gsap.fromTo(stage.querySelector('[data-features="float"]'), { y: 36 }, { ease: 'none', scrollTrigger: { end: 'bottom top', scrub: true, start: 'top bottom', trigger: stage }, y: -36 });
+			gsap.fromTo(
+				stage.querySelector('[data-mesh="blooms"]'),
+				{ yPercent: -6 },
+				{ ease: 'none', scrollTrigger: { end: 'bottom top', scrub: true, start: 'top bottom', trigger: stage }, yPercent: 6 }
+			);
 		}
 	});
 
@@ -41,10 +45,7 @@ export function Features() {
 		<section aria-labelledby='features-title' className='bg-white py-24 text-[#0a0a0a] md:py-32' id='features' ref={ref}>
 			<div className='mx-auto max-w-7xl px-5 md:px-8'>
 				<div className='max-w-2xl' data-features='heading'>
-					<p className='font-secondary text-black/50 text-xs uppercase tracking-widest' data-animate>
-						Features
-					</p>
-					<h2 className='mt-4 font-medium text-4xl leading-[1.08] tracking-tight md:text-5xl' data-animate id='features-title'>
+					<h2 className='font-medium text-4xl leading-[1.08] tracking-tight md:text-5xl' data-animate id='features-title'>
 						Everything a short link needs.
 					</h2>
 					<p className='mt-4 text-base text-black/60 leading-relaxed md:text-lg' data-animate>
@@ -59,18 +60,19 @@ export function Features() {
 						palette='ocean'
 						title='Short links, your way'
 					>
-						<Light className='w-[42rem]'>
-							<CreateLinkMockup />
-						</Light>
+						<Glass className='max-w-3xl'>
+							<CreateLinkMockup className='max-w-none border-0 bg-transparent shadow-none' />
+						</Glass>
 					</FeatureCard>
 
-					<FeatureCard description='Every link has a QR code. Give it your colors and logo, then download it as PNG.' palette='ember' title='QR codes'>
-						<Light className='w-[17rem] rounded-3xl bg-background p-4 shadow-2xl'>
+					<FeatureCard align='center' description='Every link has a QR code. Give it your colors and logo, then download it as PNG.' palette='ember' title='QR codes'>
+						<Glass className='w-full max-w-[17rem] rounded-3xl p-4'>
 							<QrCardMockup background='#fff7ed' code='launch' foreground='#9a3412' logo='/useshortly-logo.png' origin='https://acme.com/blog/launch-week-2026' />
-						</Light>
+						</Glass>
 					</FeatureCard>
 
 					<FeatureCard
+						align='center'
 						description='Ask for a password before the visitor reaches the destination. Each organization can customize its unlock page.'
 						palette='moss'
 						title='Password-protected links'
@@ -84,9 +86,9 @@ export function Features() {
 						palette='dusk'
 						title='Campaigns and UTM'
 					>
-						<Light className='w-[52rem] overflow-hidden rounded-xl border border-border bg-background px-4 shadow-2xl'>
+						<Glass className='px-4'>
 							<CampaignsMockup />
-						</Light>
+						</Glass>
 					</FeatureCard>
 
 					<FeatureCard
@@ -95,27 +97,27 @@ export function Features() {
 						palette='teal'
 						title='Custom domains'
 					>
-						<Light className='w-[52rem] overflow-hidden rounded-xl border border-border bg-background px-4 shadow-2xl'>
+						<Glass className='px-4'>
 							<DomainsMockup />
-						</Light>
+						</Glass>
 					</FeatureCard>
 
 					<FeatureCard description='Work together in organizations. Sign in with email and password or with Google, and invite your team.' palette='sand' title='Teams and organizations'>
-						<Light className='w-[36rem] overflow-hidden rounded-xl border border-border bg-background px-4 shadow-2xl'>
+						<Glass className='px-4'>
 							<MembersMockup />
-						</Light>
+						</Glass>
 					</FeatureCard>
 
 					<FeatureCard
 						className='lg:col-span-3'
 						description='Every click is counted with its time, country, device and referrer. Filter by any of them and see where your audience comes from.'
 						palette='ocean'
-						stageClassName='lg:h-[36rem]'
+						stageClassName='lg:h-[38rem]'
 						title='Click analytics'
 					>
-						<Light className='grid w-[64rem] grid-cols-12 gap-4'>
-							<WorldMap className='col-span-7' />
-							<div className='col-span-5 flex flex-col gap-4'>
+						<Glass className='grid grid-cols-1 gap-4 p-4 lg:grid-cols-12'>
+							<WorldMap className='lg:col-span-7' />
+							<div className='flex flex-col gap-4 lg:col-span-5'>
 								<Panel title='Devices'>
 									<Chart.Donut
 										centerLabel='Clicks'
@@ -127,7 +129,7 @@ export function Features() {
 									<Ranking items={sampleReferrers.slice(0, 5).map(referrer => ({ clicks: referrer.clicks, name: referrer.name }))} />
 								</Panel>
 							</div>
-						</Light>
+						</Glass>
 					</FeatureCard>
 				</div>
 			</div>
@@ -135,10 +137,13 @@ export function Features() {
 	);
 }
 
-/** A mockup in the app's light theme, so it reads as the product on top of the gradient. */
-function Light({ className, children }: { className?: string; children: ReactNode }) {
+/**
+ * A mockup in the app's light theme turned into frosted glass: its surfaces are translucent white and the gradient
+ * shows through, blurred. The tokens are re-pointed in globals.css under `[data-glass]`.
+ */
+function Glass({ className, children }: { className?: string; children: ReactNode }) {
 	return (
-		<div className={cn('font-primary text-foreground', className)} data-theme='light'>
+		<div className={cn('glass-surface font-primary text-foreground', className)} data-glass data-theme='light'>
 			{children}
 		</div>
 	);
@@ -148,6 +153,7 @@ function FeatureCard({
 	title,
 	description,
 	palette,
+	align = 'top',
 	className,
 	stageClassName,
 	children,
@@ -155,17 +161,17 @@ function FeatureCard({
 	title: string;
 	description: string;
 	palette: MeshPalette;
+	/** `top` pins the mockup to the top of the stage with the same inset on the top and the sides, cut at the bottom; `center` is for mockups that fit whole. */
+	align?: 'top' | 'center';
 	className?: string;
 	stageClassName?: string;
 	children: ReactNode;
 }) {
 	return (
 		<article className={cn('flex flex-col overflow-hidden rounded-[2rem] bg-[#f4f4f5]', className)} data-animate data-features='card'>
-			<div className={cn('relative flex h-[26rem] items-center justify-center overflow-hidden md:h-[30rem]', stageClassName)} data-features='stage'>
+			<div className={cn('relative h-[26rem] overflow-hidden md:h-[30rem]', stageClassName)} data-features='stage'>
 				<MeshGradient palette={palette} />
-				<div className='relative flex origin-center scale-[0.62] items-center justify-center sm:scale-[0.8] md:scale-90 xl:scale-100' data-features='float'>
-					{children}
-				</div>
+				<div className={cn('relative flex h-full p-5 sm:p-8', align === 'center' ? 'items-center justify-center' : 'flex-col items-stretch')}>{children}</div>
 			</div>
 			<div className='flex flex-col gap-2 p-6 md:p-8'>
 				<h3 className='font-medium text-xl tracking-tight'>{title}</h3>

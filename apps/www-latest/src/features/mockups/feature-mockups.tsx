@@ -26,7 +26,7 @@ function DialogFrame({ className, children }: { className?: string; children: Re
 }
 
 /** The "New link" dialog of the Links page, filled in. */
-export function CreateLinkMockup() {
+export function CreateLinkMockup({ className }: { className?: string }) {
 	const [expiresAt, setExpiresAt] = useState<Date | null>(new Date(Date.UTC(2026, 11, 31, 23, 55)));
 	const [maxClicks, setMaxClicks] = useState<number | null>(500);
 	const [domain, setDomain] = useState<string | null>('1');
@@ -34,7 +34,7 @@ export function CreateLinkMockup() {
 	const [channel, setChannel] = useState<string | null>('1');
 
 	return (
-		<DialogFrame className='max-w-2xl'>
+		<DialogFrame className={cn('max-w-2xl', className)}>
 			<Modal.Header>
 				<Modal.Title>New link</Modal.Title>
 				<Modal.Description>Paste a long URL and, if you want, shape how the short link behaves.</Modal.Description>
@@ -224,7 +224,7 @@ export function QrCardMockup({ code, origin, foreground, background, logo }: { c
 export function UnlockPageMockup() {
 	return (
 		<div className='flex w-full max-w-[380px] flex-col items-center' style={{ fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}>
-			<main className='w-full rounded-[8px] border border-black/10 bg-white px-6 py-7 text-[#0a0a0a]'>
+			<main className='w-full rounded-[8px] border border-white/60 bg-white/55 px-6 py-7 text-[#0a0a0a] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.35)] backdrop-blur-2xl backdrop-saturate-150'>
 				<h1 className='mb-1 font-semibold text-xl leading-[1.3]'>This link is protected</h1>
 				<p className='mb-5 text-black/64 text-sm'>Enter the password to continue.</p>
 				<label className='mb-1.5 block font-medium text-sm' htmlFor='unlock-mockup-password'>
@@ -232,7 +232,7 @@ export function UnlockPageMockup() {
 				</label>
 				<input
 					autoComplete='off'
-					className='block w-full rounded-[6px] border border-black/10 bg-white px-3 py-2 text-sm outline-0 transition-colors focus:border-[#0a0a0a]'
+					className='block w-full rounded-[6px] border border-black/10 bg-white/60 px-3 py-2 text-sm outline-0 transition-colors focus:border-[#0a0a0a]'
 					defaultValue='launch-2026'
 					id='unlock-mockup-password'
 					type='password'
@@ -244,7 +244,7 @@ export function UnlockPageMockup() {
 					Continue
 				</button>
 			</main>
-			<div className='mt-6 w-full rounded-[8px] border border-[#ccc] bg-white px-4 py-3 text-center text-[#444] text-[13px] leading-[1.5]'>
+			<div className='mt-6 w-full rounded-[8px] border border-white/60 bg-white/70 backdrop-blur-xl px-4 py-3 text-center text-[#444] text-[13px] leading-[1.5]'>
 				This link was shared by <strong>Acme Inc.</strong> <span className='text-[#0b5cd5] underline'>Report abuse</span>
 			</div>
 		</div>

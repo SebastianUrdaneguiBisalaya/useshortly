@@ -13,10 +13,10 @@ export const MESH_PALETTES = {
 export type MeshPalette = keyof typeof MESH_PALETTES;
 
 /** Static film grain: SVG fractal noise, tiled and blended over the gradient. */
-const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 /**
- * A still mesh gradient with grain and faint concentric rings, used behind each feature mockup.
+ * A still mesh gradient with a coarse film grain, used behind each feature mockup.
  * Nothing moves: the colors are fixed radial blooms over a base wash.
  */
 export function MeshGradient({ palette, className }: { palette: MeshPalette; className?: string }) {
@@ -26,6 +26,7 @@ export function MeshGradient({ palette, className }: { palette: MeshPalette; cla
 		<div aria-hidden className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)} style={{ backgroundColor: base }}>
 			<div
 				className='absolute -inset-[20%] blur-3xl'
+				data-mesh='blooms'
 				style={{
 					backgroundImage: [
 						`radial-gradient(40% 45% at 18% 22%, ${c} 0%, transparent 70%)`,
@@ -36,8 +37,8 @@ export function MeshGradient({ palette, className }: { palette: MeshPalette; cla
 					].join(', '),
 				}}
 			/>
-			<div className='absolute inset-0 opacity-[0.08]' style={{ backgroundImage: 'repeating-radial-gradient(circle at 50% 50%, transparent 0 46px, white 47px, transparent 48px)' }} />
-			<div className='absolute inset-0 opacity-40 mix-blend-overlay' style={{ backgroundImage: GRAIN, backgroundSize: '220px 220px' }} />
+			<div className='absolute inset-0 opacity-90 mix-blend-overlay' style={{ backgroundImage: GRAIN, backgroundSize: '180px 180px' }} />
+			<div className='absolute inset-0 opacity-25 mix-blend-soft-light' style={{ backgroundImage: GRAIN, backgroundSize: '120px 120px' }} />
 		</div>
 	);
 }

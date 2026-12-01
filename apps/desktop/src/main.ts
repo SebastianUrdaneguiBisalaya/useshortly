@@ -11,8 +11,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_URL = (process.env.USESHORTLY_WEB_URL ?? 'http://localhost:5173').replace(/\/+$/, '');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
-const ICON_PNG = path.join(PUBLIC_DIR, 'useshortly-icon.png');
-const ICON_MAC_PNG = path.join(PUBLIC_DIR, 'useshortly-icon-mac.png');
+const ICON_PNG = path.join(PUBLIC_DIR, 'shortly-icon.png');
+const ICON_MAC_PNG = path.join(PUBLIC_DIR, 'shortly-icon-mac.png');
 
 let mainWindow: BrowserWindow | null = null;
 

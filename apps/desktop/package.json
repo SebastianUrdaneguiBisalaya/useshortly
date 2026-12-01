@@ -39,13 +39,13 @@
 			"package.json"
 		],
 		"mac": {
-			"icon": "public/useshortly-icon-mac.icns"
+			"icon": "public/shortly-icon-mac.icns"
 		},
 		"win": {
-			"icon": "public/useshortly-icon.png"
+			"icon": "public/shortly-icon.png"
 		},
 		"linux": {
-			"icon": "public/useshortly-icon.png"
+			"icon": "public/shortly-icon.png"
 		}
 	}
 }

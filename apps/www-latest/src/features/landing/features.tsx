@@ -27,12 +27,14 @@ export function Features() {
 		});
 
 		// Cards rise in as they reach the viewport, a row at a time, and sink back when scrolled past upward.
+		// Only the position moves: fading or scaling a card would force its frosted glass to be blurred again on every frame
+		// (and an ancestor with opacity below 1 turns the blur off until the fade ends, which shows as a flash).
 		ScrollTrigger.batch('[data-features="card"]', {
-			onEnter: cards => gsap.to(cards, { autoAlpha: 1, duration: 1, ease: 'power3.out', overwrite: true, scale: 1, stagger: 0.12, y: 0 }),
-			onLeaveBack: cards => gsap.to(cards, { autoAlpha: 0, duration: 0.5, ease: 'power2.in', overwrite: true, scale: 0.97, y: 48 }),
-			start: 'top 88%',
+			onEnter: cards => gsap.to(cards, { duration: 1.1, ease: 'power3.out', overwrite: true, stagger: 0.12, y: 0 }),
+			onLeaveBack: cards => gsap.to(cards, { duration: 0.6, ease: 'power2.in', overwrite: true, y: 72 }),
+			start: 'top 92%',
 		});
-		gsap.set('[data-features="card"]', { autoAlpha: 0, scale: 0.97, y: 48 });
+		gsap.set('[data-features="card"]', { y: 72 });
 	});
 
 	return (

@@ -306,7 +306,7 @@ function FilterSelect({ label, items }: { label: string; items: { label: string;
 	);
 }
 
-function Panel({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+export function Panel({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
 	return (
 		<Card as='section' className={className}>
 			<Card.Header>
@@ -317,7 +317,7 @@ function Panel({ title, className, children }: { title: string; className?: stri
 	);
 }
 
-function Ranking({ items }: { items: { name: string; clicks: number }[] }) {
+export function Ranking({ items }: { items: { name: string; clicks: number }[] }) {
 	return <Chart.Bar bars={[{ color: CHART_COLORS.blue, dataKey: 'clicks', name: 'Clicks', radius: [0, 4, 4, 0] }]} data={items} layout='vertical' valueFormatter={format} xAxisKey='name' />;
 }
 
@@ -369,7 +369,7 @@ const mapValues = Object.fromEntries(sampleCountries.filter(country => country.n
 const withoutCountry = sampleCountries.find(country => country.name === 'unknown')?.clicks ?? 0;
 
 /** The same world map as apps/web, fed from the copy of `public/geo/world.geojson`. */
-function WorldMap({ className }: { className?: string }) {
+export function WorldMap({ className }: { className?: string }) {
 	const [world, setWorld] = useState<ChoroplethGeoJSON | null>(null);
 	const [selected, setSelected] = useState<string | null>(null);
 

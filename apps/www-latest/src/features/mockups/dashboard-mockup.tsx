@@ -205,8 +205,8 @@ function DashboardPage() {
 			</Page.Header>
 
 			<Page.Body className='gap-4'>
-				<div className='flex flex-wrap items-end gap-3'>
-					<div className='w-full sm:w-72'>
+				<div className='grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4'>
+					<div className='min-w-0'>
 						<DatePicker.Root
 							lang={{
 								apply: 'Apply',
@@ -283,7 +283,7 @@ function DashboardPage() {
 function FilterSelect({ label, items }: { label: string; items: { label: string; value: string }[] }) {
 	const [value, setValue] = useState(ALL);
 	return (
-		<div className='w-full sm:w-48'>
+		<div className='min-w-0'>
 			<Select.Root<string> onChange={setValue} value={value}>
 				<Select.Label>{label}</Select.Label>
 				<Select.Trigger>

@@ -77,9 +77,9 @@ export function Hero() {
 				<figure>
 					<div className='rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 shadow-[0_0_120px_8px_rgb(56_160_255/0.22)] ring-1 ring-white/5'>
 						<div className='flex h-9 items-center gap-2 px-3'>
-							<span aria-hidden className='size-2.5 rounded-full bg-white/15' />
-							<span aria-hidden className='size-2.5 rounded-full bg-white/15' />
-							<span aria-hidden className='size-2.5 rounded-full bg-white/15' />
+							<span aria-hidden className='size-2.5 rounded-full bg-[#ff5f57]' />
+							<span aria-hidden className='size-2.5 rounded-full bg-[#febc2e]' />
+							<span aria-hidden className='size-2.5 rounded-full bg-[#28c840]' />
 							<span className='mx-auto rounded-md bg-white/5 px-10 py-1 font-secondary text-[0.7rem] text-white/45'>links.acme.com</span>
 							<span aria-hidden className='w-[3.25rem]' />
 						</div>

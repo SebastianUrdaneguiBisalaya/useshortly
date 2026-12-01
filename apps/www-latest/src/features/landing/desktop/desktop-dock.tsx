@@ -31,7 +31,7 @@ const RIGHT: { name: string; logo: Logo; wide?: boolean }[] = [
 function DockApp({ name, logo: LogoMark, wide }: { name: string; logo: Logo; wide?: boolean }) {
 	return (
 		<div className={cn('group relative flex-col items-center', wide ? 'hidden lg:flex' : 'flex')}>
-			<span className='pointer-events-none absolute -top-9 whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-white text-xs opacity-0 backdrop-blur transition-opacity group-hover:opacity-100'>
+			<span className='pointer-events-none absolute -top-16 z-10 whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-white text-xs opacity-0 backdrop-blur transition-opacity group-hover:opacity-100'>
 				{name}
 			</span>
 			<div className='flex size-12 origin-bottom items-center justify-center rounded-[22%] bg-white shadow-md transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-125 md:size-14'>
@@ -89,12 +89,12 @@ export function DesktopDock() {
 								<DockApp key={app.name} {...app} />
 							))}
 							<div className='group relative flex flex-col items-center'>
-								<span className='pointer-events-none absolute -top-9 whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-white text-xs opacity-0 backdrop-blur transition-opacity group-hover:opacity-100'>
+								<span className='pointer-events-none absolute -top-20 z-10 whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-white text-xs opacity-0 backdrop-blur transition-opacity group-hover:opacity-100'>
 									shortly
 								</span>
 								<div className='origin-bottom transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-125'>
-									{/* The macOS icon has its own margin (the 824px tile of a 1024px canvas), so it is drawn larger to line up with the other tiles. */}
-									<div className='-m-[0.375rem] size-[3.75rem] md:-m-[0.4375rem] md:size-[4.375rem]' data-dock='icon'>
+									{/* The macOS icon has its own margin (the 824px tile of a 1024px canvas), and it is drawn bigger than the other tiles, as the app that was just opened. */}
+									<div className='-m-[0.5rem] size-[4.75rem] md:-m-[0.5625rem] md:size-[5.625rem]' data-dock='icon'>
 										<Image alt='shortly' className='size-full' height={160} src='/shortly-app-icon.png' width={160} />
 									</div>
 								</div>

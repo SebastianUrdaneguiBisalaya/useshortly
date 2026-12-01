@@ -6,7 +6,8 @@ import { REPO_URL } from '~/lib/site';
 
 /** The production steps of the README, in order, with the output that tells you it worked. */
 const SESSION = [
-	{ kind: 'command', text: `git clone ${REPO_URL}.git && cd useshortly` },
+	{ kind: 'command', text: `git clone ${REPO_URL}.git` },
+	{ kind: 'command', text: 'cd useshortly' },
 	{ kind: 'command', text: 'cp .env.example .env' },
 	{ kind: 'command', text: './scripts/deploy.prod.sh' },
 	{ kind: 'command', text: 'docker compose logs -f app' },

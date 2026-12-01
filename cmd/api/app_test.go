@@ -503,8 +503,17 @@ func TestOrganizationsLinksAndRedirect(t *testing.T) {
 		e.app.handler.ServeHTTP(rec, req)
 		assert.Equal(t, http.StatusFound, rec.Code, "%s gets the preview without using the click", ua)
 	}
-	assert.Equal(t, http.StatusFound, e.do("GET", "/"+once, "", nil).status)
+	for range 3 {
+		// A mail scanner posing as a browser only fetches the link: it gets the confirm page.
+		page := e.do("GET", "/"+once, "", nil)
+		assert.Equal(t, http.StatusOK, page.status, "a click-limited link asks the visitor to confirm")
+		assert.Contains(t, page.raw, `action="/`+once+`/go"`)
+	}
+	confirmed := e.do("POST", "/"+once+"/go", "", nil)
+	assert.Equal(t, http.StatusSeeOther, confirmed.status, "confirming uses the click")
+	assert.Equal(t, "https://example.com/once", confirmed.header.Get("Location"))
 	assert.Equal(t, http.StatusGone, e.do("GET", "/"+once, "", nil).status, "a link out of clicks answers 410")
+	assert.Equal(t, http.StatusGone, e.do("POST", "/"+once+"/go", "", nil).status)
 }
 
 func TestTenantsAreIsolated(t *testing.T) {
@@ -631,9 +640,9 @@ func TestCachedLinksStillStopAtMaxClicks(t *testing.T) {
 	require.Equal(t, http.StatusCreated, res.status, res.raw)
 	code := res.str("code")
 
-	assert.Equal(t, http.StatusFound, e.do("GET", "/"+code, "", nil).status)
-	assert.Equal(t, http.StatusFound, e.do("GET", "/"+code, "", nil).status)
-	assert.Equal(t, http.StatusGone, e.do("GET", "/"+code, "", nil).status, "the database counter ends it, the cached copy is not trusted for that")
+	assert.Equal(t, http.StatusSeeOther, e.do("POST", "/"+code+"/go", "", nil).status)
+	assert.Equal(t, http.StatusSeeOther, e.do("POST", "/"+code+"/go", "", nil).status)
+	assert.Equal(t, http.StatusGone, e.do("POST", "/"+code+"/go", "", nil).status, "the database counter ends it, the cached copy is not trusted for that")
 }
 
 func TestRedirectsAreRecordedAsClicks(t *testing.T) {

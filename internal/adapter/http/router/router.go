@@ -126,6 +126,7 @@ func NewRouter(h Handlers) http.Handler {
 	redirects := r.NewRoute().Subrouter()
 	redirects.Use(h.Limits.RedirectPerIP())
 	redirects.HandleFunc("/{code:[0-9A-Za-z_-]{1,15}}", h.Links.Redirect).Methods(http.MethodGet)
+	redirects.HandleFunc("/{code:[0-9A-Za-z_-]{1,15}}/go", h.Links.Continue).Methods(http.MethodPost)
 	unlocks := r.NewRoute().Subrouter()
 	unlocks.Use(h.Limits.UnlockPerIP())
 	unlocks.HandleFunc("/{code:[0-9A-Za-z_-]{1,15}}/unlock", h.Links.Unlock).Methods(http.MethodPost)

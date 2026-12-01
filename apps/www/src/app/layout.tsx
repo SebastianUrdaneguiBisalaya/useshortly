@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Fragment_Mono, Work_Sans } from 'next/font/google';
 import { SITE } from '~/lib/site';
 import './globals.css';
@@ -18,12 +18,41 @@ const fragmentMono = Fragment_Mono({
 	display: 'swap',
 });
 
+/*
+ * The favicon (`icon.png`), Apple touch icon (`apple-icon.png`) and the link preview image (`opengraph-image.tsx`,
+ * `twitter-image.tsx`) live next to this file and are picked up by Next.js file conventions.
+ */
 export const metadata: Metadata = {
+	alternates: { canonical: '/' },
+	applicationName: SITE.name,
+	authors: [{ name: SITE.author, url: 'https://github.com/SebastianUrdaneguiBisalaya' }],
+	category: 'technology',
+	creator: SITE.author,
 	description: SITE.description,
-	icons: { icon: '/useshortly-logo.png' },
-	openGraph: { description: SITE.description, siteName: SITE.name, title: 'shortly · Open source, self-hosted URL shortener', type: 'website' },
-	title: { default: 'shortly · Open source, self-hosted URL shortener', template: '%s · shortly' },
-	twitter: { card: 'summary_large_image', description: SITE.description, title: 'shortly · Open source, self-hosted URL shortener' },
+	formatDetection: { address: false, email: false, telephone: false },
+	keywords: [...SITE.keywords],
+	metadataBase: new URL(SITE.url),
+	openGraph: {
+		description: SITE.description,
+		locale: SITE.locale,
+		siteName: SITE.name,
+		title: SITE.title,
+		type: 'website',
+		url: '/',
+	},
+	publisher: SITE.author,
+	robots: {
+		follow: true,
+		googleBot: { follow: true, index: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+		index: true,
+	},
+	title: { default: SITE.title, template: `%s · ${SITE.name}` },
+	twitter: { card: 'summary_large_image', description: SITE.description, title: SITE.title },
+};
+
+export const viewport: Viewport = {
+	colorScheme: 'dark',
+	themeColor: '#000000',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

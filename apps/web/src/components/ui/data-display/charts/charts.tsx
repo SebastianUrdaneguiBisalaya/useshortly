@@ -760,7 +760,7 @@ function ChartBar({
 							tick={TICK_STYLE}
 							tickLine={false}
 							type='category'
-							width={80}
+							width='auto'
 						/>
 					</>
 				) : (

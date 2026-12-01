@@ -429,30 +429,74 @@ func TestResolveMaxClicks(t *testing.T) {
 	repo.links["free000"] = Link{ID: 107, Code: "free000", OriginURL: "https://example.com/free"}
 	s := newSvc(repo, &fakeGen{codes: []string{"x"}})
 
+	t.Run("holds a limited link back for the visitor to confirm, counting nothing", func(t *testing.T) {
+		for range 3 {
+			got, err := s.Resolve(ctx, nil, "limit00")
+			assert.ErrorIs(t, err, ErrConfirmRequired)
+			assert.Equal(t, "limit00", got.Code, "the link comes back so the caller can show its confirm page")
+		}
+		assert.Zero(t, repo.consumes)
+		assert.Zero(t, repo.links["limit00"].ClickCount)
+	})
+
+	t.Run("unlimited links are served and never touch the counter", func(t *testing.T) {
+		got, err := s.Resolve(ctx, nil, "free000")
+		require.NoError(t, err)
+		assert.Equal(t, "https://example.com/free", got.OriginURL)
+		assert.Zero(t, repo.consumes)
+	})
+
+	t.Run("a link already out of clicks is expired", func(t *testing.T) {
+		repo.links["spent00"] = Link{ID: 108, Code: "spent00", MaxClicks: &two, ClickCount: 2}
+		_, err := s.Resolve(ctx, nil, "spent00")
+		assert.ErrorIs(t, err, ErrExpired)
+	})
+
+	t.Run("a protected limited link asks for the password, not a confirmation", func(t *testing.T) {
+		repo.links["lock000"] = Link{ID: 109, Code: "lock000", MaxClicks: &two, PasswordHash: "hash:x"}
+		_, err := s.Resolve(ctx, nil, "lock000")
+		assert.ErrorIs(t, err, ErrPasswordRequired)
+	})
+}
+
+func TestConfirm(t *testing.T) {
+	ctx := context.Background()
+	two := int64(2)
+	repo := newFakeRepo()
+	repo.links["limit00"] = Link{ID: 106, Code: "limit00", OriginURL: "https://example.com/limit", MaxClicks: &two}
+	repo.links["free000"] = Link{ID: 107, Code: "free000", OriginURL: "https://example.com/free"}
+	repo.links["lock000"] = Link{ID: 109, Code: "lock000", MaxClicks: &two, PasswordHash: "hash:x"}
+	s := newSvc(repo, &fakeGen{codes: []string{"x"}})
+
 	t.Run("serves the link until it uses all its clicks", func(t *testing.T) {
 		for range 2 {
-			got, err := s.Resolve(ctx, nil, "limit00")
+			got, err := s.Confirm(ctx, nil, "limit00")
 			require.NoError(t, err)
 			assert.Equal(t, "https://example.com/limit", got.OriginURL)
 		}
-		_, err := s.Resolve(ctx, nil, "limit00")
+		_, err := s.Confirm(ctx, nil, "limit00")
 		assert.ErrorIs(t, err, ErrExpired)
 		assert.EqualValues(t, 2, repo.links["limit00"].ClickCount)
 	})
 
-	t.Run("unlimited links never touch the counter", func(t *testing.T) {
+	t.Run("an unlimited link is served without counting", func(t *testing.T) {
 		before := repo.consumes
-		_, err := s.Resolve(ctx, nil, "free000")
+		got, err := s.Confirm(ctx, nil, "free000")
 		require.NoError(t, err)
+		assert.Equal(t, "https://example.com/free", got.OriginURL)
 		assert.Equal(t, before, repo.consumes)
 	})
 
-	t.Run("a link already out of clicks is expired before counting", func(t *testing.T) {
-		repo.links["spent00"] = Link{ID: 108, Code: "spent00", MaxClicks: &two, ClickCount: 2}
+	t.Run("does not serve a protected link", func(t *testing.T) {
 		before := repo.consumes
-		_, err := s.Resolve(ctx, nil, "spent00")
-		assert.ErrorIs(t, err, ErrExpired)
+		_, err := s.Confirm(ctx, nil, "lock000")
+		assert.ErrorIs(t, err, ErrPasswordRequired)
 		assert.Equal(t, before, repo.consumes)
+	})
+
+	t.Run("unknown code", func(t *testing.T) {
+		_, err := s.Confirm(ctx, nil, "nope000")
+		assert.ErrorIs(t, err, ErrNotFound)
 	})
 }
 
@@ -474,7 +518,7 @@ func TestPeek(t *testing.T) {
 		assert.Zero(t, repo.consumes)
 		assert.Zero(t, repo.links["once000"].ClickCount)
 
-		_, err := s.Resolve(ctx, nil, "once000")
+		_, err := s.Confirm(ctx, nil, "once000")
 		require.NoError(t, err, "the person still gets the one click")
 	})
 

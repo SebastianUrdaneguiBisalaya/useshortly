@@ -57,6 +57,9 @@ What it does:
   can manage links.
 
 A visit to `GET /{code}` answers **302** (not 301), so every click reaches your server and can be counted.
+Link preview bots (Slack, LinkedIn, WhatsApp…) are redirected without counting. A link with **max clicks**
+answers a short page with a **Continue** button that posts to `POST /{code}/go`: only that post uses a click, so
+mail scanners that open links with a browser's user agent (but do not submit forms) cannot use it up first.
 
 ## Stack
 
@@ -326,7 +329,7 @@ Durations use Go syntax: `30s`, `5m`, `24h`, `720h`.
 | Per IP | 10 / minute | Register, verify, login, Google sign-in, forgot / reset password |
 | Per IP | 30 / minute | Refresh and logout |
 | Per IP | 20 / minute | Unlocking password-protected links |
-| Per IP | 300 / minute | Public redirects `GET /{code}` |
+| Per IP | 300 / minute | Public redirects `GET /{code}` and `POST /{code}/go` |
 | Per user, per API key and per MCP user (each has its own budget) | 600 / minute | Every authenticated API call |
 
 **Tokens and codes:**
@@ -348,7 +351,7 @@ Durations use Go syntax: `30s`, `5m`, `24h`, `720h`.
 | --- | --- |
 | Long URL | 255 characters |
 | Custom alias | 3–15 characters (random codes are 7 base62 characters) |
-| Max clicks | must be greater than 0 |
+| Max clicks | must be greater than 0; visitors confirm with a Continue button before the click counts |
 | Link password | 4–64 characters; after 3 free tries each wrong try adds a wait of 30 s, doubling up to 1 h, forgotten after 24 h |
 | Account password | 8–128 characters (argon2id: 64 MiB, 3 passes, 2 threads) |
 | Names and descriptions (user, organization) | 255 characters |

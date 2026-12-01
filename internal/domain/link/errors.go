@@ -21,6 +21,8 @@ var (
 	ErrInvalidPassword    = errors.New("link: invalid password")
 	// ErrPasswordRequired: the link is protected and must be unlocked first.
 	ErrPasswordRequired = errors.New("link: password required")
-	ErrWrongPassword    = errors.New("link: wrong password")
-	ErrTooManyAttempts  = errors.New("link: too many attempts")
+	// ErrConfirmRequired: the link has a click limit, so the visitor must confirm before it counts.
+	ErrConfirmRequired = errors.New("link: confirm required")
+	ErrWrongPassword   = errors.New("link: wrong password")
+	ErrTooManyAttempts = errors.New("link: too many attempts")
 )

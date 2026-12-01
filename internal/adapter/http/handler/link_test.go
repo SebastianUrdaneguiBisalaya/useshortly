@@ -186,19 +186,82 @@ func TestRedirectStopsAfterMaxClicks(t *testing.T) {
 	h := NewLinkHandler(link.NewService(&fakeLinkRepo{links: map[string]link.Link{}}, unusedGen{}, fakeHasher{}, nil), nil, "http://x", false)
 	require.Equal(t, http.StatusCreated, createLink(t, h, `{"url":"https://example.com/t","alias":"once","max_clicks":1}`).Code)
 
-	redirect := func() *httptest.ResponseRecorder {
-		req := mux.SetURLVars(httptest.NewRequest(http.MethodGet, "/once", nil), map[string]string{"code": "once"})
+	confirm := func() *httptest.ResponseRecorder {
+		req := mux.SetURLVars(httptest.NewRequest(http.MethodPost, "/once/go", nil), map[string]string{"code": "once"})
 		rec := httptest.NewRecorder()
-		h.Redirect(rec, req)
+		h.Continue(rec, req)
 		return rec
 	}
-	first := redirect()
-	assert.Equal(t, http.StatusFound, first.Code)
+	first := confirm()
+	assert.Equal(t, http.StatusSeeOther, first.Code)
 	assert.Equal(t, "https://example.com/t", first.Header().Get("Location"))
 
-	second := redirect()
+	second := confirm()
 	assert.Equal(t, http.StatusGone, second.Code)
 	assert.Contains(t, second.Body.String(), "link_expired")
+}
+
+func TestRedirectAsksToConfirmAClickLimitedLink(t *testing.T) {
+	repo := &fakeLinkRepo{links: map[string]link.Link{}}
+	clicks := &fakeClicks{}
+	h := NewLinkHandler(link.NewService(repo, unusedGen{}, fakeHasher{}, nil), clicks, "http://x", false)
+	require.Equal(t, http.StatusCreated, createLink(t, h, `{"url":"https://example.com/t","alias":"once","max_clicks":1}`).Code)
+
+	for range 3 {
+		// A mail scanner posing as a browser: same user agent and Accept as a person's.
+		req := mux.SetURLVars(httptest.NewRequest(http.MethodGet, "/once", nil), map[string]string{"code": "once"})
+		req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0")
+		req.Header.Set("Accept", "text/html")
+		req.Header.Set("Referer", "https://mail.example/inbox")
+		rec := httptest.NewRecorder()
+		h.Redirect(rec, req)
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Empty(t, rec.Header().Get("Location"), "the confirm page does not redirect")
+		assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+		assert.Equal(t, "noindex", rec.Header().Get("X-Robots-Tag"))
+		body := rec.Body.String()
+		assert.Contains(t, body, `<form method="post" action="/once/go">`)
+		assert.Contains(t, body, `value="https://mail.example/inbox"`, "the form carries the first referrer")
+		assert.NotContains(t, body, "<script", "nothing may submit the form for the visitor")
+		assert.Contains(t, body, "data-app-footer")
+	}
+	assert.Zero(t, repo.links["once"].ClickCount, "showing the confirm page uses no click")
+	assert.Empty(t, clicks.got, "nor is it recorded")
+
+	form := strings.NewReader("referrer=https%3A%2F%2Fmail.example%2Finbox")
+	req := mux.SetURLVars(httptest.NewRequest(http.MethodPost, "/once/go", form), map[string]string{"code": "once"})
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (iPhone)")
+	rec := httptest.NewRecorder()
+	h.Continue(rec, req)
+
+	assert.Equal(t, http.StatusSeeOther, rec.Code, "303 so the browser follows with a GET")
+	assert.Equal(t, "https://example.com/t", rec.Header().Get("Location"))
+	assert.EqualValues(t, 1, repo.links["once"].ClickCount)
+	require.Len(t, clicks.got, 1)
+	assert.Equal(t, "https://mail.example/inbox", clicks.got[0].Referrer)
+	assert.Equal(t, "Mozilla/5.0 (iPhone)", clicks.got[0].UserAgent)
+}
+
+type uaBots struct{}
+
+func (uaBots) IsBot(ua string) bool { return strings.Contains(ua, "bot") }
+
+func TestContinueDoesNotCountBots(t *testing.T) {
+	repo := &fakeLinkRepo{links: map[string]link.Link{}}
+	clicks := &fakeClicks{}
+	h := NewLinkHandler(link.NewService(repo, unusedGen{}, fakeHasher{}, nil), clicks, "http://x", false).WithBots(uaBots{})
+	require.Equal(t, http.StatusCreated, createLink(t, h, `{"url":"https://example.com/t","alias":"once","max_clicks":1}`).Code)
+
+	req := mux.SetURLVars(httptest.NewRequest(http.MethodPost, "/once/go", nil), map[string]string{"code": "once"})
+	req.Header.Set("User-Agent", "somebot/1.0")
+	rec := httptest.NewRecorder()
+	h.Continue(rec, req)
+
+	assert.Equal(t, http.StatusSeeOther, rec.Code)
+	assert.Zero(t, repo.links["once"].ClickCount)
+	assert.Empty(t, clicks.got)
 }
 
 func TestPageParams(t *testing.T) {
@@ -239,7 +302,7 @@ func TestRedirectRecordsTheClick(t *testing.T) {
 	repo := &fakeLinkRepo{links: map[string]link.Link{}}
 	clicks := &fakeClicks{}
 	h := NewLinkHandler(link.NewService(repo, unusedGen{}, fakeHasher{}, nil), clicks, "http://x", false)
-	created := createLink(t, h, `{"url":"https://example.com/t","alias":"promo","max_clicks":1}`)
+	created := createLink(t, h, `{"url":"https://example.com/t","alias":"promo"}`)
 	require.Equal(t, http.StatusCreated, created.Code)
 	linkID := repo.links["promo"].ID
 
@@ -259,7 +322,8 @@ func TestRedirectRecordsTheClick(t *testing.T) {
 		IP: netip.MustParseAddr("192.0.2.1"), // httptest's default remote address
 	}, clicks.got[0])
 
-	assert.Equal(t, http.StatusGone, visit().Code, "the link used its only click")
+	delete(repo.links, "promo")
+	assert.Equal(t, http.StatusNotFound, visit().Code)
 	assert.Len(t, clicks.got, 1, "a refused redirect is not a click")
 
 	req := mux.SetURLVars(httptest.NewRequest(http.MethodGet, "/nope", nil), map[string]string{"code": "nope"})

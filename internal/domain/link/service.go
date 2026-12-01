@@ -221,16 +221,28 @@ func (s *Service) Delete(ctx context.Context, tenantID, id int64) error {
 //
 // A protected link is not served: it returns the link with ErrPasswordRequired (so the caller can
 // show the right unlock page) and counts nothing. Use Unlock for those.
+//
+// A link with max_clicks is not served either: it returns the link with ErrConfirmRequired and
+// counts nothing. Mail scanners open links with a browser's user agent, so a plain visit cannot be
+// told from a person's; the visitor confirms with Confirm, which scanners rarely do.
 func (s *Service) Resolve(ctx context.Context, domainID *int64, code string) (Link, error) {
-	l, err := s.repo.FindByCode(ctx, domainID, code)
+	l, err := s.Peek(ctx, domainID, code)
 	if err != nil {
-		return Link{}, err
+		return l, err
 	}
-	if l.IsExpired(s.now()) {
-		return Link{}, ErrExpired
+	if l.MaxClicks != nil {
+		return l, ErrConfirmRequired
 	}
-	if l.Protected() {
-		return l, ErrPasswordRequired
+	return l, nil
+}
+
+// Confirm is the visitor choosing to open a link that Resolve held back with ErrConfirmRequired:
+// it counts the visit against max_clicks and returns the link to redirect to. Like Resolve, it
+// refuses expired and protected links.
+func (s *Service) Confirm(ctx context.Context, domainID *int64, code string) (Link, error) {
+	l, err := s.Peek(ctx, domainID, code)
+	if err != nil {
+		return l, err
 	}
 	return s.visit(ctx, l)
 }

@@ -452,7 +452,8 @@ func readPassword(w http.ResponseWriter, r *http.Request) (string, bool) {
 }
 
 // Redirect answers 302 (not 301) so every click reaches the server. Bots are redirected too,
-// without counting; see WithBots.
+// without counting; see WithBots. A link with a click limit answers its confirm page instead, and
+// the click counts when the visitor posts it (see Continue).
 func (h *LinkHandler) Redirect(w http.ResponseWriter, r *http.Request) {
 	domainID, err := h.domainID(r)
 	if err != nil {
@@ -462,16 +463,15 @@ func (h *LinkHandler) Redirect(w http.ResponseWriter, r *http.Request) {
 	code := mux.Vars(r)["code"]
 	// Chat apps and social networks fetch a link as soon as it is shared, to build its preview. A
 	// bot is still redirected, so the preview works, but it is not a click.
-	if h.bots != nil && h.bots.IsBot(r.UserAgent()) {
-		l, err := h.links.Peek(r.Context(), domainID, code)
-		if err != nil {
-			h.writeLocked(w, r, l, err)
-			return
-		}
-		http.Redirect(w, r, l.OriginURL, http.StatusFound)
+	if h.isBot(r) {
+		h.redirectBot(w, r, domainID, code, http.StatusFound)
 		return
 	}
 	l, err := h.links.Resolve(r.Context(), domainID, code)
+	if errors.Is(err, link.ErrConfirmRequired) {
+		h.writeConfirm(w, r, l)
+		return
+	}
 	if err != nil {
 		h.writeLocked(w, r, l, err)
 		return
@@ -482,4 +482,18 @@ func (h *LinkHandler) Redirect(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	http.Redirect(w, r, l.OriginURL, http.StatusFound)
+}
+
+func (h *LinkHandler) isBot(r *http.Request) bool {
+	return h.bots != nil && h.bots.IsBot(r.UserAgent())
+}
+
+// redirectBot sends a bot on to the link without counting it or recording it.
+func (h *LinkHandler) redirectBot(w http.ResponseWriter, r *http.Request, domainID *int64, code string, status int) {
+	l, err := h.links.Peek(r.Context(), domainID, code)
+	if err != nil {
+		h.writeLocked(w, r, l, err)
+		return
+	}
+	http.Redirect(w, r, l.OriginURL, status)
 }

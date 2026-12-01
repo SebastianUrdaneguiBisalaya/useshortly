@@ -83,7 +83,16 @@ export function DashboardMockup({ className }: { className?: string }) {
 				<OrganizationMenu collapsed={collapsed} />
 				<SidebarFloat.Nav>
 					{NAV.map(item => (
-						<SidebarFloat.Item active={active === item.label} as='button' icon={item.icon} key={item.label} label={item.label} onClick={() => setActive(item.label)} type='button' />
+						<SidebarFloat.Item
+							active={active === item.label}
+							as='button'
+							className='text-left'
+							icon={item.icon}
+							key={item.label}
+							label={item.label}
+							onClick={() => setActive(item.label)}
+							type='button'
+						/>
 					))}
 				</SidebarFloat.Nav>
 				<SidebarFloat.Footer>

@@ -10,9 +10,14 @@
 		"allowJs": true,
 		"incremental": true,
 		"noUncheckedIndexedAccess": false,
-		"plugins": [{ "name": "next" }],
+		"plugins": [
+			{
+				"name": "next"
+			}
+		],
 		"paths": {
-			"@/*": ["./src/*"]
+			"@/*": ["./src/*"],
+			"~/*": ["./src/*"]
 		}
 	}
 }

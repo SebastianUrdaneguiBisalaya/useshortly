@@ -58,8 +58,8 @@ function ProtectedShell() {
 				onMobileOpenChange={setMobileOpen}
 			>
 				<SidebarFloat.Header>
-					<SidebarFloat.Brand as={Link} label='useshortly' to={toOrganization('/')}>
-						<Icon icon={Link2} size='md' />
+					<SidebarFloat.Brand as={Link} label='shortly' to={toOrganization('/')}>
+						<img alt='' className='size-7 object-contain' height={28} src='/useshortly-logo.png' width={28} />
 					</SidebarFloat.Brand>
 					<SidebarFloat.CollapseTrigger />
 					<SidebarFloat.MobileCloseTrigger />

@@ -453,6 +453,9 @@ importers:
       recharts:
         specifier: 3.10.1
         version: 3.10.1(@types/react@19.2.18)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)
+      refractor:
+        specifier: 5.0.0
+        version: 5.0.0
       tailwind-merge:
         specifier: 3.7.0
         version: 3.7.0
@@ -463,6 +466,9 @@ importers:
       '@types/d3-geo':
         specifier: 3.1.1
         version: 3.1.1
+      '@types/hast':
+        specifier: 3.0.5
+        version: 3.0.5
       '@types/node':
         specifier: ^20
         version: 20.19.43

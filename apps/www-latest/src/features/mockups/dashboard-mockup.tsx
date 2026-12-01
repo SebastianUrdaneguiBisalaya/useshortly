@@ -54,14 +54,37 @@ const NAV = [
 	{ icon: Plug, label: 'MCP' },
 ] as const;
 
+export type NavLabel = (typeof NAV)[number]['label'];
+
+/** The apps/web dashboard (layout + dashboard page) rendered with the same components and fixed sample data. */
+export function DashboardMockup({ className }: { className?: string }) {
+	const [active, setActive] = useState<NavLabel>('Dashboard');
+	return (
+		<AppShell active={active} className={className} onActiveChange={setActive}>
+			<DashboardPage />
+		</AppShell>
+	);
+}
+
 /**
- * The apps/web dashboard (layout + dashboard page) rendered with the same components and fixed sample data.
+ * The apps/web layout: the floating sidebar and the scrolling content area, around `children` as the page.
  * It fills its parent, which must be `relative` with a height: the sidebar floats inside it instead of the viewport.
  */
-export function DashboardMockup({ className }: { className?: string }) {
-	const [collapsed, setCollapsed] = useState(false);
+export function AppShell({
+	active,
+	onActiveChange,
+	defaultCollapsed = false,
+	className,
+	children,
+}: {
+	active: NavLabel;
+	onActiveChange?: (label: NavLabel) => void;
+	defaultCollapsed?: boolean;
+	className?: string;
+	children: ReactNode;
+}) {
+	const [collapsed, setCollapsed] = useState(defaultCollapsed);
 	const [mobileOpen, setMobileOpen] = useState(false);
-	const [active, setActive] = useState<string>('Dashboard');
 
 	return (
 		<div className={cn('relative h-full w-full overflow-hidden bg-background font-primary text-foreground', className)}>
@@ -90,7 +113,7 @@ export function DashboardMockup({ className }: { className?: string }) {
 							icon={item.icon}
 							key={item.label}
 							label={item.label}
-							onClick={() => setActive(item.label)}
+							onClick={() => onActiveChange?.(item.label)}
 							type='button'
 						/>
 					))}
@@ -125,9 +148,7 @@ export function DashboardMockup({ className }: { className?: string }) {
 						<Button.Icon icon={<Icon icon={Menu} size='md' />} />
 					</Button>
 				</Layout.HStack>
-				<main className='min-h-0 flex-1'>
-					<DashboardPage />
-				</main>
+				<main className='min-h-0 flex-1'>{children}</main>
 			</div>
 		</div>
 	);

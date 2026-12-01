@@ -1,12 +1,48 @@
 'use client';
 
+import { Chrome, ClaudeAI, Figma, Linear, Notion, Raycast, Safari, Slack, Spotify, VisualStudioCode } from '@ridemountainpig/svgl-react';
 import Image from 'next/image';
+import type { ComponentType, SVGProps } from 'react';
 import { useRef, useState } from 'react';
 import { MeshGradient } from '~/components/brand/mesh-gradient';
+import { cn } from '~/components/ui/utils/tailwind/cn';
 import { useGsap } from '~/lib/gsap';
 import { BuildCommands, type PlatformId, PlatformPicker } from './platforms';
 
-/** Option B: the app icon on a desktop, launched from the dock, with the build command for each platform. */
+type Logo = ComponentType<SVGProps<SVGSVGElement>>;
+
+/** Apps people usually keep in their dock, with logos from SVGL. The outer ones show only on large screens, where the dock has room. */
+const LEFT: { name: string; logo: Logo; wide?: boolean }[] = [
+	{ logo: Safari, name: 'Safari', wide: true },
+	{ logo: Chrome, name: 'Chrome', wide: true },
+	{ logo: Slack, name: 'Slack' },
+	{ logo: Figma, name: 'Figma' },
+	{ logo: VisualStudioCode, name: 'Visual Studio Code' },
+];
+const RIGHT: { name: string; logo: Logo; wide?: boolean }[] = [
+	{ logo: Notion, name: 'Notion' },
+	{ logo: Linear, name: 'Linear' },
+	{ logo: ClaudeAI, name: 'Claude' },
+	{ logo: Raycast, name: 'Raycast', wide: true },
+	{ logo: Spotify, name: 'Spotify', wide: true },
+];
+
+/** One dock icon: the logo on a white app tile, magnified on hover with its name above, as in the macOS dock. */
+function DockApp({ name, logo: LogoMark, wide }: { name: string; logo: Logo; wide?: boolean }) {
+	return (
+		<div className={cn('group relative flex-col items-center', wide ? 'hidden lg:flex' : 'flex')}>
+			<span className='pointer-events-none absolute -top-9 whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-white text-xs opacity-0 backdrop-blur transition-opacity group-hover:opacity-100'>
+				{name}
+			</span>
+			<div className='flex size-12 origin-bottom items-center justify-center rounded-[22%] bg-white shadow-md transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-125 md:size-14'>
+				<LogoMark aria-hidden className='size-7 md:size-8' />
+			</div>
+			<span aria-hidden className='mt-2 size-1.5' />
+		</div>
+	);
+}
+
+/** The app icon on a desktop, launched from the dock, with the build command for each platform. */
 export function DesktopDock() {
 	const ref = useRef<HTMLElement>(null);
 	const [platform, setPlatform] = useState<PlatformId>('mac');
@@ -30,7 +66,7 @@ export function DesktopDock() {
 	});
 
 	return (
-		<section aria-labelledby='desktop-dock-title' className='bg-white py-24 text-[#0a0a0a] md:py-32' id='desktop-alt' ref={ref}>
+		<section aria-labelledby='desktop-dock-title' className='bg-white py-24 text-[#0a0a0a] md:py-32' id='desktop' ref={ref}>
 			<div className='mx-auto max-w-7xl px-5 md:px-8'>
 				<div className='max-w-2xl' data-dock='copy'>
 					<h2 className='font-medium text-4xl leading-[1.08] tracking-tight md:text-5xl' data-animate id='desktop-dock-title'>
@@ -46,15 +82,27 @@ export function DesktopDock() {
 					<div className='relative flex h-[24rem] items-end justify-center overflow-hidden rounded-[2rem] pb-6 md:h-[30rem] lg:col-span-8' data-dock='screen'>
 						<MeshGradient palette='ocean' />
 						<div
-							className='relative flex items-end gap-3 rounded-[1.75rem] border border-white/40 bg-white/25 px-4 pt-3 pb-4 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.4)] backdrop-blur-2xl backdrop-saturate-150'
+							className='relative flex items-end gap-2 rounded-[1.75rem] border border-white/40 bg-white/25 px-3 pt-3 pb-1.5 md:gap-3 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.4)] backdrop-blur-2xl backdrop-saturate-150'
 							data-dock='bar'
 						>
-							<div className='flex flex-col items-center gap-2'>
-								<div className='size-20 md:size-24' data-dock='icon'>
-									<Image alt='shortly' className='size-full drop-shadow-xl' height={192} src='/shortly-app-icon.png' width={192} />
+							{LEFT.map(app => (
+								<DockApp key={app.name} {...app} />
+							))}
+							<div className='group relative flex flex-col items-center'>
+								<span className='pointer-events-none absolute -top-9 whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-white text-xs opacity-0 backdrop-blur transition-opacity group-hover:opacity-100'>
+									shortly
+								</span>
+								<div className='origin-bottom transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-125'>
+									{/* The macOS icon has its own margin (the 824px tile of a 1024px canvas), so it is drawn larger to line up with the other tiles. */}
+									<div className='-m-[0.375rem] size-[3.75rem] md:-m-[0.4375rem] md:size-[4.375rem]' data-dock='icon'>
+										<Image alt='shortly' className='size-full' height={160} src='/shortly-app-icon.png' width={160} />
+									</div>
 								</div>
-								<span aria-hidden className='size-1.5 rounded-full bg-black/70' data-dock='dot' />
+								<span aria-hidden className='mt-2 size-1.5 rounded-full bg-black/70' data-dock='dot' />
 							</div>
+							{RIGHT.map(app => (
+								<DockApp key={app.name} {...app} />
+							))}
 						</div>
 					</div>
 

@@ -99,17 +99,17 @@ export function DashboardMockup({ className }: { className?: string }) {
 					<SidebarFloat.Item as='button' className='border border-border' icon={Search} label='Open to search' type='button' />
 					<SidebarFloat.Divider className='mx-0 w-full' />
 					<li>
-						<SidebarFloat.Hint label='Ada Lovelace'>
+						<SidebarFloat.Hint label='John Doe'>
 							<UserProfile>
 								<UserProfile.Trigger
 									avatar={
 										<Avatar size='sm'>
-											<div className='absolute inset-0 flex items-center justify-center bg-muted text-muted-foreground'>AL</div>
+											<div className='absolute inset-0 flex items-center justify-center bg-muted text-muted-foreground'>JD</div>
 										</Avatar>
 									}
 									className={cn(collapsed && 'md:h-9 md:justify-center md:p-0 md:[&>span]:hidden')}
-									email='ada@shortly.dev'
-									name='Ada Lovelace'
+									email='john.doe@acme.com'
+									name='John Doe'
 								/>
 							</UserProfile>
 						</SidebarFloat.Hint>

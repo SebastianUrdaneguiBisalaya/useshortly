@@ -1,23 +1,21 @@
 'use client';
 
 import { CalendarDays, Code, Globe, KeyRound, LayoutDashboard, Link2, Megaphone, Menu, MousePointerClick, Plug, QrCode, Search, TrendingUp, Users } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '~/components/ui/actions-controls/button/button';
 import { Avatar } from '~/components/ui/data-display/avatar/avatar';
 import { Card } from '~/components/ui/data-display/card/card';
 import { CHART_COLORS, Chart } from '~/components/ui/data-display/charts/charts';
-import { type ChoroplethGeoJSON, ChoroplethMap } from '~/components/ui/data-display/choropleth-map/choropleth-map';
 import { DatePicker } from '~/components/ui/forms-inputs/date-picker/date-picker';
 import { Select } from '~/components/ui/forms-inputs/select/select';
 import { Icon } from '~/components/ui/foundations/icon/icon';
-import { Link } from '~/components/ui/foundations/link/link';
 import { Layout } from '~/components/ui/layout/layout/layout';
 import { Page } from '~/components/ui/layout/page/page';
 import { OrganizationSwitcher } from '~/components/ui/navigation/organization-switcher/organization-switcher';
 import { SidebarFloat } from '~/components/ui/navigation/sidebar-float/sidebar-float';
 import { UserProfile } from '~/components/ui/navigation/user-profile/user-profile';
 import { cn } from '~/components/ui/utils/tailwind/cn';
-import { sampleByHour, sampleByWeekday, sampleCountries, sampleDaily, sampleDevices, samplePreviousTotal, sampleRange, sampleReferrers, sampleTotal } from './sample-stats';
+import { sampleCountries, sampleDaily, sampleDevices, samplePreviousTotal, sampleRange, sampleReferrers, sampleTotal } from './sample-stats';
 
 const LOCALE = 'en-US';
 const ALL = '__all__';
@@ -28,7 +26,6 @@ const format = (value: number) => value.toLocaleString(LOCALE);
 const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
 const shortDay = (day: string) => new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(toDate(day));
 const longDay = (day: string) => new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone: 'UTC' }).format(toDate(day));
-const weekday = (index: number) => new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' }).format(new Date(Date.UTC(2023, 0, 1 + index)));
 const pickerDate = (day: string) => {
 	const [year, month, date] = day.split('-').map(Number);
 	return new Date(year, month - 1, date);
@@ -104,7 +101,7 @@ export function AppShell({
 					<SidebarFloat.MobileCloseTrigger />
 				</SidebarFloat.Header>
 				<OrganizationMenu collapsed={collapsed} />
-				<SidebarFloat.Nav>
+				<SidebarFloat.Nav className='overflow-y-hidden'>
 					{NAV.map(item => (
 						<SidebarFloat.Item
 							active={active === item.label}
@@ -141,7 +138,11 @@ export function AppShell({
 			</SidebarFloat>
 
 			<div
-				className={cn('flex h-full flex-col overflow-y-auto scrollbar-quiet transition-[padding] duration-300 ease-in-out motion-reduce:transition-none', collapsed ? 'md:pl-20' : 'md:pl-68')}
+				className={cn(
+					// A mockup, not a page: nothing scrolls, the content is clipped at the frame and long code lines wrap.
+					'flex h-full flex-col overflow-hidden [&_pre]:overflow-x-hidden [&_pre]:whitespace-pre-wrap [&_pre]:[overflow-wrap:anywhere] transition-[padding] duration-300 ease-in-out motion-reduce:transition-none',
+					collapsed ? 'md:pl-20' : 'md:pl-68'
+				)}
 			>
 				<Layout.HStack className='w-full p-2 md:hidden'>
 					<Button aria-label='Open menu' className='rounded-md p-2' onClick={() => setMobileOpen(true)} type='button' variant='secondary'>
@@ -273,28 +274,6 @@ function DashboardPage() {
 					<Panel className='col-span-12 lg:col-span-4' title='Devices'>
 						<Chart.Donut centerLabel='Clicks' centerValue={format(sampleTotal)} data={sampleDevices.map(device => ({ name: device.name, value: device.clicks }))} />
 					</Panel>
-					<WorldMap className='col-span-12 lg:col-span-8' />
-					<Panel className='col-span-12 lg:col-span-4' title='Top countries'>
-						<Ranking items={sampleCountries.slice(0, 8).map(country => ({ clicks: country.clicks, name: countryName(country.name) }))} />
-					</Panel>
-					<Panel className='col-span-12 lg:col-span-6' title='Top referrers'>
-						<Ranking items={sampleReferrers.map(referrer => ({ clicks: referrer.clicks, name: referrer.name }))} />
-					</Panel>
-					<Panel className='col-span-12 lg:col-span-6' title='Clicks by hour'>
-						<Chart.Bar
-							bars={[{ color: CHART_COLORS.blue, dataKey: 'clicks', name: 'Clicks', radius: [4, 4, 0, 0] }]}
-							data={sampleByHour.map((clicks, hour) => ({ clicks, label: String(hour).padStart(2, '0') }))}
-							xAxisKey='label'
-						/>
-					</Panel>
-					<Panel className='col-span-12' title='Clicks by weekday'>
-						<Chart.Bar
-							bars={[{ color: CHART_COLORS.blue, dataKey: 'clicks', name: 'Clicks', radius: [4, 4, 0, 0] }]}
-							data={sampleByWeekday.map((clicks, index) => ({ clicks, label: weekday(index) }))}
-							size='sm'
-							xAxisKey='label'
-						/>
-					</Panel>
 				</div>
 			</Page.Body>
 		</Page.Root>
@@ -383,61 +362,5 @@ function Metrics({ days }: { days: number }) {
 				value={countryName(top.name)}
 			/>
 		</>
-	);
-}
-
-const mapValues = Object.fromEntries(sampleCountries.filter(country => country.name !== 'unknown').map(country => [country.name, country.clicks]));
-const withoutCountry = sampleCountries.find(country => country.name === 'unknown')?.clicks ?? 0;
-
-/** The same world map as apps/web, fed from the copy of `public/geo/world.geojson`. */
-export function WorldMap({ className }: { className?: string }) {
-	const [world, setWorld] = useState<ChoroplethGeoJSON | null>(null);
-	const [selected, setSelected] = useState<string | null>(null);
-
-	useEffect(() => {
-		let cancelled = false;
-		fetch('/geo/world.geojson')
-			.then(response => response.json() as Promise<ChoroplethGeoJSON>)
-			.then(data => {
-				if (!cancelled) setWorld(data);
-			})
-			.catch(() => undefined);
-		return () => {
-			cancelled = true;
-		};
-	}, []);
-
-	return (
-		<Panel className={className} title='Clicks by country'>
-			{world ? (
-				<ChoroplethMap
-					color={CHART_COLORS.blue}
-					data={world}
-					formatValue={format}
-					idKey='id'
-					onSelectedChange={region => setSelected(region?.id ?? null)}
-					projection='equalEarth'
-					selected={selected}
-					valueLabel='Clicks'
-					values={mapValues}
-				>
-					<ChoroplethMap.Canvas
-						renderTooltip={region => (
-							<div className='flex flex-col gap-1'>
-								<p className='font-medium'>{countryName(region.id)}</p>
-								<p className='text-muted-foreground'>Clicks: {region.value === undefined ? '0' : format(region.value)}</p>
-							</div>
-						)}
-					/>
-					<ChoroplethMap.Legend noDataLabel='No clicks' />
-				</ChoroplethMap>
-			) : (
-				<div className='aspect-video w-full animate-pulse rounded-md bg-muted' />
-			)}
-			<p className='mt-3 text-muted-foreground text-xs'>{withoutCountry} clicks without a known country.</p>
-			<Link className='mt-2 text-xs' href='https://db-ip.com' target='_blank' variant='muted'>
-				IP Geolocation by DB-IP
-			</Link>
-		</Panel>
 	);
 }

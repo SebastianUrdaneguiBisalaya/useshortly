@@ -79,7 +79,7 @@ export function Developers() {
 				</div>
 
 				<div className='mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10'>
-					<div aria-label='Developer tools' className='flex gap-2 overflow-x-auto lg:col-span-4 lg:flex-col lg:gap-1 lg:overflow-visible' data-dev='tabs' role='tablist'>
+					<div aria-label='Developer tools' className='flex flex-col gap-1 lg:col-span-4' data-dev='tabs' role='tablist'>
 						{TABS.map(item => {
 							const selected = item.id === active;
 							return (
@@ -87,7 +87,7 @@ export function Developers() {
 									aria-controls={`${baseId}-panel`}
 									aria-selected={selected}
 									className={cn(
-										'group relative flex min-w-64 flex-col gap-1.5 rounded-xl border px-5 py-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 lg:min-w-0',
+										'group relative flex flex-col gap-1.5 rounded-xl border px-5 py-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2',
 										selected ? 'border-white/15 bg-white/[0.06]' : 'border-transparent hover:bg-white/[0.03]'
 									)}
 									data-animate

@@ -12,8 +12,9 @@ import { ENDPOINT_GROUPS } from './app/docs/api-endpoints';
 import { EndpointDoc } from './app/docs/endpoint-doc';
 import { MCP_TOOLS } from './app/mcp/mcp-tools';
 import { Code, H2, Prose } from './app/share/doc-parts';
+import { STATIC_TABLE } from './feature-mockups';
 
-const dateTime = (value: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value));
+const date = (value: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value));
 
 const BASE_URL = 'https://links.acme.com/api/v1';
 const MCP_URL = 'https://mcp.acme.com/mcp';
@@ -80,8 +81,8 @@ const API_KEYS: ApiKeyRow[] = [
 /** The API Keys page: each key with its prefix, scope and when it was last used. */
 export function ApiKeysPage() {
 	const columns: ColumnDef<DataTableFeatures, ApiKeyRow>[] = [
-		{ cell: ({ row }) => <span className='font-medium'>{row.original.name}</span>, header: 'Name', id: 'name', size: 200 },
-		{ cell: ({ row }) => <code className='font-mono text-xs'>{row.original.prefix}…</code>, header: 'Key', id: 'prefix', size: 150 },
+		{ cell: ({ row }) => <span className='font-medium'>{row.original.name}</span>, header: 'Name', id: 'name', size: 150 },
+		{ cell: ({ row }) => <code className='font-mono text-xs'>{row.original.prefix}…</code>, header: 'Key', id: 'prefix', size: 120 },
 		{
 			cell: ({ row }) => (
 				<Badge variant={row.original.scope === 'write' ? 'warning' : 'default'}>
@@ -90,10 +91,10 @@ export function ApiKeysPage() {
 			),
 			header: 'Scope',
 			id: 'scope',
-			size: 100,
+			size: 80,
 		},
-		{ cell: ({ row }) => (row.original.lastUsed ? dateTime(row.original.lastUsed) : 'Never'), header: 'Last used', id: 'lastUsed', size: 180 },
-		{ cell: ({ row }) => (row.original.expires ? dateTime(row.original.expires) : 'Never'), header: 'Expires', id: 'expires', size: 180 },
+		{ cell: ({ row }) => (row.original.lastUsed ? date(row.original.lastUsed) : 'Never'), header: 'Last used', id: 'lastUsed', size: 120 },
+		{ cell: ({ row }) => (row.original.expires ? date(row.original.expires) : 'Never'), header: 'Expires', id: 'expires', size: 120 },
 		{
 			cell: () => (
 				<div className='flex justify-end'>
@@ -104,7 +105,7 @@ export function ApiKeysPage() {
 			),
 			header: '',
 			id: 'actions',
-			size: 64,
+			size: 56,
 		},
 	];
 
@@ -123,7 +124,7 @@ export function ApiKeysPage() {
 				</Page.Actions>
 			</Page.Header>
 			<Page.Body>
-				<DataTable columns={columns} data={API_KEYS} />
+				<DataTable className={STATIC_TABLE} columns={columns} data={API_KEYS} />
 			</Page.Body>
 		</Page.Root>
 	);

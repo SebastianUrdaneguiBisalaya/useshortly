@@ -30,8 +30,8 @@ export interface DocRow {
 /** Parameters, fields or tools as a table: name and type in monospace, the meaning in prose. */
 export function DocTable({ rows, nameLabel = 'Name', typeLabel = 'Type', caption }: { rows: DocRow[]; nameLabel?: string; typeLabel?: string; caption: string }) {
 	return (
-		<div className='overflow-x-auto rounded-xl border border-border'>
-			<table className='w-full min-w-xl border-collapse text-left font-primary text-sm'>
+		<div className='overflow-hidden rounded-xl border border-border'>
+			<table className='w-full border-collapse text-left font-primary text-sm'>
 				<caption className='sr-only'>{caption}</caption>
 				<thead>
 					<tr className='border-b border-border bg-muted/50 text-muted-foreground'>

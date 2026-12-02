@@ -89,7 +89,7 @@ export function Hero() {
 							<DashboardMockup />
 						</div>
 					</div>
-					<figcaption className='sr-only'>The shortly dashboard: click analytics of one link with a world map, devices, referrers and clicks over time.</figcaption>
+					<figcaption className='sr-only'>The shortly dashboard: click analytics of one link with its key metrics, clicks over time and devices.</figcaption>
 				</figure>
 				<div aria-hidden className='pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-void' />
 			</div>

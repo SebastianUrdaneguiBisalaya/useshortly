@@ -251,6 +251,9 @@ export function UnlockPageMockup() {
 	);
 }
 
+/** A table in a mockup never scrolls: what does not fit is clipped by its frame, like a screenshot. */
+export const STATIC_TABLE = '[&>div]:overflow-hidden';
+
 interface CampaignRow {
 	channels: number;
 	createdAt: string;
@@ -278,11 +281,11 @@ export function CampaignsMockup() {
 			),
 			header: 'Campaign',
 			id: 'name',
-			size: 320,
+			size: 240,
 		},
-		{ cell: ({ row }) => row.original.channels, header: 'Channels', id: 'channels', size: 110 },
-		{ cell: ({ row }) => row.original.links, header: 'Links', id: 'links', size: 110 },
-		{ cell: ({ row }) => dateTime(row.original.createdAt), header: 'Created', id: 'createdAt', size: 180 },
+		{ cell: ({ row }) => row.original.channels, header: 'Channels', id: 'channels', size: 90 },
+		{ cell: ({ row }) => row.original.links, header: 'Links', id: 'links', size: 70 },
+		{ cell: ({ row }) => dateTime(row.original.createdAt), header: 'Created', id: 'createdAt', size: 170 },
 		{
 			cell: () => (
 				<div className='flex justify-end gap-1'>
@@ -296,7 +299,7 @@ export function CampaignsMockup() {
 			),
 			header: '',
 			id: 'actions',
-			size: 110,
+			size: 90,
 		},
 	];
 
@@ -315,7 +318,7 @@ export function CampaignsMockup() {
 				</Page.Actions>
 			</Page.Header>
 			<Page.Body>
-				<DataTable columns={columns} data={CAMPAIGNS} />
+				<DataTable className={STATIC_TABLE} columns={columns} data={CAMPAIGNS} />
 			</Page.Body>
 		</Page.Root>
 	);
@@ -342,7 +345,7 @@ const DOMAINS: DomainRow[] = [
 /** The Domains page: each domain with its verification status and the TXT record still to add. */
 export function DomainsMockup() {
 	const columns: ColumnDef<DataTableFeatures, DomainRow>[] = [
-		{ cell: ({ row }) => <span className='font-medium'>{row.original.host}</span>, header: 'Domain', id: 'host', size: 200 },
+		{ cell: ({ row }) => <span className='font-medium'>{row.original.host}</span>, header: 'Domain', id: 'host', size: 150 },
 		{
 			cell: ({ row }) => (
 				<Badge variant={row.original.verified ? 'success' : 'warning'}>
@@ -351,20 +354,20 @@ export function DomainsMockup() {
 			),
 			header: 'Status',
 			id: 'status',
-			size: 120,
+			size: 100,
 		},
 		{
 			cell: ({ row }) =>
 				row.original.verified || !row.original.record ? (
 					dateTime(row.original.verifiedAt ?? row.original.createdAt)
 				) : (
-					<code className='block max-w-sm truncate font-mono text-xs' title={row.original.record}>
+					<code className='block max-w-64 truncate font-mono text-xs' title={row.original.record}>
 						{row.original.record}
 					</code>
 				),
 			header: 'DNS record',
 			id: 'record',
-			size: 340,
+			size: 280,
 		},
 		{
 			cell: ({ row }) => (
@@ -381,7 +384,7 @@ export function DomainsMockup() {
 			),
 			header: '',
 			id: 'actions',
-			size: 110,
+			size: 90,
 		},
 	];
 
@@ -400,7 +403,7 @@ export function DomainsMockup() {
 				</Page.Actions>
 			</Page.Header>
 			<Page.Body>
-				<DataTable columns={columns} data={DOMAINS} />
+				<DataTable className={STATIC_TABLE} columns={columns} data={DOMAINS} />
 			</Page.Body>
 		</Page.Root>
 	);
@@ -433,7 +436,7 @@ export function MembersMockup() {
 			),
 			header: 'Name',
 			id: 'name',
-			size: 220,
+			size: 160,
 		},
 		{
 			cell: ({ row }) => (
@@ -443,9 +446,9 @@ export function MembersMockup() {
 			),
 			header: 'Role',
 			id: 'role',
-			size: 110,
+			size: 80,
 		},
-		{ cell: ({ row }) => row.original.email, header: 'Email', id: 'email', size: 240 },
+		{ cell: ({ row }) => row.original.email, header: 'Email', id: 'email', size: 180 },
 	];
 
 	return (
@@ -463,7 +466,7 @@ export function MembersMockup() {
 				</Page.Actions>
 			</Page.Header>
 			<Page.Body>
-				<DataTable columns={columns} data={MEMBERS} />
+				<DataTable className={STATIC_TABLE} columns={columns} data={MEMBERS} />
 			</Page.Body>
 		</Page.Root>
 	);

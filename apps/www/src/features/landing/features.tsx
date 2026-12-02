@@ -2,15 +2,9 @@
 
 import { type ReactNode, useRef } from 'react';
 import { MeshGradient, type MeshPalette } from '~/components/brand/mesh-gradient';
-import { CHART_COLORS, Chart } from '~/components/ui/data-display/charts/charts';
 import { cn } from '~/components/ui/utils/tailwind/cn';
 import { useGsap } from '~/lib/gsap';
-import { Panel, Ranking } from '../mockups/dashboard-mockup';
 import { CampaignsMockup, CreateLinkMockup, DomainsMockup, MembersMockup, QrCardMockup, UnlockPageMockup } from '../mockups/feature-mockups';
-import { sampleByHour, sampleDaily, sampleDevices, sampleReferrers, sampleTotal } from '../mockups/sample-stats';
-
-const format = (value: number) => value.toLocaleString('en-US');
-const shortDay = (day: string) => new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 export function Features() {
 	const ref = useRef<HTMLElement>(null);
@@ -103,39 +97,6 @@ export function Features() {
 							<MembersMockup />
 						</Glass>
 					</FeatureCard>
-
-					<FeatureCard
-						className='lg:col-span-3'
-						description='Every click is counted with its time, country, device and referrer. Filter by any of them to see where your audience comes from and when.'
-						palette='ocean'
-						stageClassName='lg:h-[38rem]'
-						title='Click analytics'
-					>
-						<Glass className='grid grid-cols-1 gap-4 p-4 lg:grid-cols-2'>
-							<Panel title='Clicks over time'>
-								<Chart.Area
-									areas={[{ dataKey: 'clicks', name: 'Clicks' }]}
-									data={sampleDaily.map(day => ({ clicks: day.clicks, label: shortDay(day.date) }))}
-									legend={false}
-									valueFormatter={format}
-									xAxisKey='label'
-								/>
-							</Panel>
-							<Panel title='Devices'>
-								<Chart.Donut centerLabel='Clicks' centerValue={format(sampleTotal)} data={sampleDevices.map(device => ({ name: device.name, value: device.clicks }))} />
-							</Panel>
-							<Panel title='Top referrers'>
-								<Ranking items={sampleReferrers.map(referrer => ({ clicks: referrer.clicks, name: referrer.name }))} />
-							</Panel>
-							<Panel title='Clicks by hour'>
-								<Chart.Bar
-									bars={[{ color: CHART_COLORS.blue, dataKey: 'clicks', name: 'Clicks', radius: [4, 4, 0, 0] }]}
-									data={sampleByHour.map((clicks, hour) => ({ clicks, label: String(hour).padStart(2, '0') }))}
-									xAxisKey='label'
-								/>
-							</Panel>
-						</Glass>
-					</FeatureCard>
 				</div>
 			</div>
 		</section>
@@ -160,7 +121,6 @@ function FeatureCard({
 	palette,
 	align = 'top',
 	className,
-	stageClassName,
 	children,
 }: {
 	title: string;
@@ -169,12 +129,11 @@ function FeatureCard({
 	/** `top` pins the mockup to the top of the stage with the same inset on the top and the sides, cut at the bottom; `center` is for mockups that fit whole. */
 	align?: 'top' | 'center';
 	className?: string;
-	stageClassName?: string;
 	children: ReactNode;
 }) {
 	return (
 		<article className={cn('flex flex-col overflow-hidden rounded-[2rem] bg-[#f4f4f5]', className)} data-animate data-features='card'>
-			<div className={cn('relative h-[26rem] overflow-hidden md:h-[30rem]', stageClassName)} data-features='stage'>
+			<div className={'relative h-[26rem] overflow-hidden md:h-[30rem]'} data-features='stage'>
 				<MeshGradient palette={palette} />
 				<div className={cn('relative flex h-full p-5 sm:p-8', align === 'center' ? 'items-center justify-center' : 'flex-col items-stretch')}>{children}</div>
 			</div>

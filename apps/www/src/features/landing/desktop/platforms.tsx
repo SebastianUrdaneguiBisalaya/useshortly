@@ -37,7 +37,7 @@ export function PlatformPicker({ value, onChange, className }: { value: Platform
 				<button
 					aria-checked={platform.id === value}
 					className={cn(
-						'rounded-full px-4 py-1.5 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2',
+						'cursor-pointer rounded-full px-4 py-1.5 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2',
 						platform.id === value ? 'bg-white text-black shadow-sm' : 'text-black/55 hover:text-black'
 					)}
 					key={platform.id}

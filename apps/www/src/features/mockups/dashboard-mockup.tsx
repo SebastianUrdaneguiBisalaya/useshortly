@@ -5,7 +5,7 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '~/components/ui/actions-controls/button/button';
 import { Avatar } from '~/components/ui/data-display/avatar/avatar';
 import { Card } from '~/components/ui/data-display/card/card';
-import { CHART_COLORS, Chart } from '~/components/ui/data-display/charts/charts';
+import { Chart } from '~/components/ui/data-display/charts/charts';
 import { DatePicker } from '~/components/ui/forms-inputs/date-picker/date-picker';
 import { Select } from '~/components/ui/forms-inputs/select/select';
 import { Icon } from '~/components/ui/foundations/icon/icon';
@@ -306,7 +306,7 @@ function FilterSelect({ label, items }: { label: string; items: { label: string;
 	);
 }
 
-export function Panel({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+function Panel({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
 	return (
 		<Card as='section' className={className}>
 			<Card.Header>
@@ -315,10 +315,6 @@ export function Panel({ title, className, children }: { title: string; className
 			<Card.Content>{children}</Card.Content>
 		</Card>
 	);
-}
-
-export function Ranking({ items }: { items: { name: string; clicks: number }[] }) {
-	return <Chart.Bar bars={[{ color: CHART_COLORS.blue, dataKey: 'clicks', name: 'Clicks', radius: [0, 4, 4, 0] }]} data={items} layout='vertical' valueFormatter={format} xAxisKey='name' />;
 }
 
 function Metrics({ days }: { days: number }) {

@@ -87,7 +87,7 @@ export function Developers() {
 									aria-controls={`${baseId}-panel`}
 									aria-selected={selected}
 									className={cn(
-										'group relative flex flex-col gap-1.5 rounded-xl border px-5 py-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2',
+										'group relative flex cursor-pointer flex-col gap-1.5 rounded-xl border px-5 py-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2',
 										selected ? 'border-white/15 bg-white/[0.06]' : 'border-transparent hover:bg-white/[0.03]'
 									)}
 									data-animate

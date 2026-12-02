@@ -466,10 +466,32 @@ Because the first entry is used, make your proxy **overwrite** the header with t
 
 ### MCP access
 
-`MCP_PUBLIC_KEY` is the Ed25519 public key (PEM, or base64 of the raw 32 bytes) of the MCP server. The API only
-**verifies** MCP tokens with it; it can never mint them. Generate the pair with `pnpm keygen` in `apps/mcp`
-(or `openssl genpkey -algorithm ED25519 -out mcp-private.pem && openssl pkey -in mcp-private.pem -pubout`).
-Empty disables MCP access. MCP tokens are read/write-scoped like API keys and share the 600 / minute budget.
+`MCP_PUBLIC_KEY` is the Ed25519 public key of the MCP server, as the base64 of its raw 32 bytes on one line: the
+`Makefile` includes `.env`, so a multi-line PEM fails with `missing separator`. The API only
+**verifies** MCP tokens with it; it can never mint them. Empty disables MCP access.
+
+Generate the pair with `pnpm keygen` in `apps/mcp` (any OS, needs Node and pnpm). It prints the values ready to
+paste: `MCP_SIGNING_KEY` and `AUTH_SECRET` for `apps/mcp/.env`, `MCP_PUBLIC_KEY` for this `.env`.
+
+Without Node, use OpenSSL 1.1.1 or newer. Pick the binary for your system, then run the same commands:
+
+- **Linux:** `OPENSSL=openssl`
+- **macOS:** the system `openssl` is LibreSSL and answers `Algorithm ED25519 not found`. Install Homebrew's OpenSSL
+  and use it: `brew install openssl && OPENSSL="$(brew --prefix openssl)/bin/openssl"`
+- **Windows:** open Git Bash, which ships OpenSSL: `OPENSSL=openssl`
+
+```sh
+"$OPENSSL" genpkey -algorithm ED25519 -out mcp-private.pem
+echo "MCP_PUBLIC_KEY=$("$OPENSSL" pkey -in mcp-private.pem -pubout -outform DER | tail -c 32 | base64)"   # this .env
+echo "MCP_SIGNING_KEY=$(base64 < mcp-private.pem | tr -d '\n')"                                          # apps/mcp/.env
+echo "AUTH_SECRET=$("$OPENSSL" rand -base64 32)"                                                          # apps/mcp/.env
+```
+
+`AUTH_SECRET` is the MCP server's own Better Auth secret: generate a new one, it is not `JWT_SECRET` or `OTP_SECRET`.
+
+`mcp-private.pem` is the private key: keep it out of the repository and in your secret manager.
+
+MCP tokens are read/write-scoped like API keys and share the 600 / minute budget.
 
 ## Start project in production
 

@@ -10,7 +10,11 @@ import { QueryProvider } from '~/providers/query-client';
 import { defaultLocale, getI18n, localeFromRequest, readLanguagePreference } from '~/i18n';
 import { themeFromRequest } from '~/lib/theme';
 
-export const links: Route.LinksFunction = () => [];
+/** The shortly icon, the same one apps/www uses: a 192px PNG favicon and the 180px Apple touch icon. */
+export const links: Route.LinksFunction = () => [
+	{ href: '/favicon.png', rel: 'icon', sizes: '192x192', type: 'image/png' },
+	{ href: '/apple-touch-icon.png', rel: 'apple-touch-icon' },
+];
 
 /** Default tab title and description, used by every route that does not export its own `meta` (see `features/auth/layout.tsx`). */
 export const meta: Route.MetaFunction = ({ loaderData }) => {

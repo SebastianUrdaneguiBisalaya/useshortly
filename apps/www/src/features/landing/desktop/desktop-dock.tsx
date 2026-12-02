@@ -77,8 +77,7 @@ export function DesktopDock() {
 								Your dashboard, as a desktop app.
 							</h2>
 							<p className='mt-4 text-base text-black/65 leading-relaxed md:text-lg' data-animate>
-								The same app in its own window on macOS, Windows or Linux. Build it from the repository and point it at your server with{' '}
-								<code className='font-secondary text-[0.9em]'>USESHORTLY_WEB_URL</code>.
+								The same app in its own window on macOS, Windows or Linux. Build it from the repository and point it at your server.
 							</p>
 						</div>
 						<div className='flex min-w-0 flex-col gap-4 lg:justify-end'>

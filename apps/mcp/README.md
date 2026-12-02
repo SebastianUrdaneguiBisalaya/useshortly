@@ -367,8 +367,10 @@ On any machine with Node 24 and pnpm 12.15.0:
 cd apps/mcp && pnpm install && pnpm keygen
 ```
 
-(Without Node: `openssl genpkey -algorithm ED25519 -out mcp-private.pem`, use `base64 < mcp-private.pem | tr -d '\n'`
-as `MCP_SIGNING_KEY`, and the output of `openssl pkey -in mcp-private.pem -pubout` as `MCP_PUBLIC_KEY`.)
+(Without Node, generate the pair with OpenSSL 1.1.1 or newer as described in
+[MCP access](../../README.md#mcp-access) of the main README: Linux and Windows (Git Bash) use `openssl`, macOS needs
+Homebrew's `openssl` because the system one is LibreSSL, without Ed25519. `AUTH_SECRET` is any 32 or more random
+characters, e.g. `openssl rand -base64 32`.)
 
 Store the private key and `AUTH_SECRET` in your secret manager. The public key is not secret.
 
@@ -497,7 +499,7 @@ Copy `.env.example` to `.env`. `pnpm dev` and `pnpm start` read it; in Docker, C
 | Variable                                         | Default                 | Notes                                                                                                                                                                  |
 | ------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MCP_SIGNING_KEY`                                | –                       | Ed25519 private key (PKCS8 PEM or its base64). Required.                                                                                                               |
-| `AUTH_SECRET`                                    | –                       | At least 32 characters. Required.                                                                                                                                      |
+| `AUTH_SECRET`                                    | –                       | Better Auth secret of this server, at least 32 characters (`openssl rand -base64 32`). Not the API's `JWT_SECRET` or `OTP_SECRET`. Required.                           |
 | `MCP_PUBLIC_URL`                                 | `http://localhost:4001` | Where clients reach this service. **https in production**, no trailing slash. It is the OAuth issuer and the MCP resource, so changing it invalidates existing tokens. |
 | `API_URL`                                        | `http://localhost:8080` | The API, without `/api/v1`. In Docker Compose it is `http://app:8080`.                                                                                                 |
 | `PORT`                                           | `4001`                  | The service also fetches its own signing keys from `127.0.0.1:PORT`, so it must be the port it really listens on.                                                      |
@@ -509,7 +511,7 @@ Copy `.env.example` to `.env`. `pnpm dev` and `pnpm start` read it; in Docker, C
 | `GOOGLE_CLIENT_ID`                               | empty                   | The same Google OAuth client the API uses; shows "Continue with Google".                                                                                               |
 | `TRUSTED_ORIGINS`                                | empty                   | Comma separated origins allowed to call Better Auth from a browser.                                                                                                    |
 
-On the API side the only addition is `MCP_PUBLIC_KEY` (PEM, or base64 of the raw 32 bytes). Empty means MCP
+On the API side the only addition is `MCP_PUBLIC_KEY` (base64 of the raw 32 bytes, on one line). Empty means MCP
 access is off.
 
 ## Security model
